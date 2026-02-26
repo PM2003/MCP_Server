@@ -1,0 +1,166 @@
+{
+  "metadata": {
+    "id": "s07",
+    "title": "Operation Sky Phantom",
+    "subtitle": "Airport ATC System Hijack",
+    "difficulty": "Expert",
+    "difficulty_stars": 5,
+    "estimated_time": "45-60 mins",
+    "description": "A major international airport hired you to expose critical vulnerabilities in their Air Traffic Control systems. One wrong move and Flight CX-447 carrying 312 passengers diverts to unknown coordinates.",
+    "tactics": ["WiFi Penetration", "VLAN Hopping", "VNC Exploitation", "ATC Protocol Injection", "Log Wiping"],
+    "color": "#00d4ff",
+    "icon": "✈️"
+  },
+  "nodes": {
+    "start": {
+      "id": "start",
+      "node_type": "story",
+      "title": "MISSION BRIEFING",
+      "story": "📍 Location: Coffee shop across from Clearview International Airport. 03:47 AM.\n\nYour encrypted phone buzzes:\n\n> CLIENT: Airport Security Board\n> TARGET: ATC Tower — Primary Flight Management System\n> FLIGHT AT RISK: CX-447 | Departing 06:30 | 312 passengers\n> OBJECTIVE: Prove the ATC system can be compromised remotely\n> WARNING: Real aircraft are flying. One mistake is catastrophic.\n\nThrough the window you see the control tower glowing. Somewhere in there, an underpaid sysadmin left a door open.\n\nHow do you begin your approach?",
+      "terminal_task": null,
+      "choices": [
+        {"id": "c1", "text": "📡 Connect to Airport WiFi and scan the network", "next": "wifi_scan", "score": 80, "stealth": 0},
+        {"id": "c2", "text": "🔌 Physical approach — plug into airport ethernet in a maintenance closet", "next": "physical_access", "score": 100, "stealth": -10},
+        {"id": "c3", "text": "📞 Call IT helpdesk, impersonate a Cisco engineer", "next": "social_eng_start", "score": 70, "stealth": -5}
+      ]
+    },
+    "wifi_scan": {
+      "id": "wifi_scan",
+      "node_type": "terminal",
+      "title": "PHASE 1 — NETWORK RECON",
+      "story": "You connect to 'Airport_Staff_WiFi' using a fake MAC address. Your laptop shows you're on 10.10.0.0/16. Somewhere on this network is the ATC VLAN.\n\nThe terminal is live. Start your reconnaissance.",
+      "terminal_task": "Scan the staff network to discover live hosts and open services",
+      "hint": "Try: nmap -sS 10.10.0.0/16",
+      "unlock_commands": ["nmap"],
+      "unlock_message": "✅ Network scan complete — ATC server discovered at 10.10.5.14",
+      "choices": [
+        {"id": "c1", "text": "🎯 Target 10.10.5.14 — enumerate its services", "next": "atc_enum", "score": 100, "stealth": -5},
+        {"id": "c2", "text": "🔍 Check what's on port 5900 (VNC)", "next": "vnc_discovery", "score": 120, "stealth": 0}
+      ]
+    },
+    "atc_enum": {
+      "id": "atc_enum",
+      "node_type": "terminal",
+      "title": "PHASE 1 — SERVICE ENUMERATION",
+      "story": "Target identified: 10.10.5.14 — ATC-PRIMARY-SERVER\n\nYou need to know exactly what's running before you strike. A wrong exploit could crash the system instead of infiltrating it. 312 lives depend on your precision.",
+      "terminal_task": "Run a service version scan to identify exploitable services",
+      "hint": "Try: nmap -sV -p 22,80,443,3306,5900 10.10.5.14",
+      "unlock_commands": ["nmap"],
+      "unlock_message": "🔍 Services found: VNC 5900 (NO AUTH), MySQL 3306, Apache 80",
+      "choices": [
+        {"id": "c1", "text": "🖥️ Connect to VNC — it has no password!", "next": "vnc_exploit", "score": 200, "stealth": 0},
+        {"id": "c2", "text": "🗄️ Attack MySQL database on port 3306", "next": "mysql_attack", "score": 150, "stealth": -10}
+      ]
+    },
+    "vnc_discovery": {
+      "id": "vnc_discovery",
+      "node_type": "terminal",
+      "title": "PHASE 1 — VNC PROBE",
+      "story": "Port 5900 is VNC — the remote desktop protocol. If it's misconfigured (no auth), you have direct GUI access to the ATC workstation.\n\nThis is the most dangerous entry point — and the most powerful.",
+      "terminal_task": "Probe the VNC service for authentication weakness",
+      "hint": "Try: nmap -sV -p 5900 10.10.5.14",
+      "unlock_commands": ["nmap"],
+      "unlock_message": "🚨 VNC authentication: NONE. Direct access possible.",
+      "choices": [
+        {"id": "c1", "text": "🖥️ Connect via VNC — walk right in", "next": "vnc_exploit", "score": 200, "stealth": 0}
+      ]
+    },
+    "vnc_exploit": {
+      "id": "vnc_exploit",
+      "node_type": "terminal",
+      "title": "PHASE 2 — ATC WORKSTATION ACCESS",
+      "story": "No password on VNC. Unbelievable. You're looking at the actual ATC workstation desktop.\n\nYou can see:\n• STARS radar display showing 47 active flights\n• Flight CX-447 scheduled for departure in 2h 43m\n• The flight management database is open in a browser tab\n• An unpatched Apache web interface on localhost:80\n\nYour hands are steady. You've trained for this.",
+      "terminal_task": "Exploit the Apache admin interface to gain database access",
+      "hint": "Try: gobuster 10.10.5.14 or sqlmap 10.10.5.14",
+      "unlock_commands": ["gobuster", "sqlmap", "curl"],
+      "unlock_message": "💀 Database credentials extracted: atc_admin / ATC@2024!",
+      "choices": [
+        {"id": "c1", "text": "✈️ Access flight management DB — modify CX-447's flight plan", "next": "flight_injection", "score": 300, "stealth": -20},
+        {"id": "c2", "text": "📸 Screenshot everything as proof — don't touch flights", "next": "non_destructive", "score": 200, "stealth": 0}
+      ]
+    },
+    "flight_injection": {
+      "id": "flight_injection",
+      "node_type": "terminal",
+      "title": "PHASE 3 — FLIGHT PLAN INJECTION",
+      "story": "You're in the flight management database. The table structure shows:\n\n  flights → flight_id, callsign, departure, destination, waypoints, status\n\nFlight CX-447's current route: SFO → HKG via PACOTS Track A\n\nYour cursor hovers over the waypoint field.\n\n🛑 MORAL CHECKPOINT: This is a live system test. You have written authorization. But modifying this field — even in a test — could trigger real ATC alerts.\n\nProceed with the SQL injection to prove the vulnerability.",
+      "terminal_task": "Inject a false waypoint into the flight database to prove the vulnerability",
+      "hint": "Try: sqlmap 10.10.5.14",
+      "unlock_commands": ["sqlmap"],
+      "unlock_message": "⚡ INJECTED: CX-447 waypoint modified → GHOST_COORD_37.4N_122.1W — ATC ALERT TRIGGERED",
+      "choices": [
+        {"id": "c1", "text": "🧹 Cover tracks immediately — wipe logs", "next": "cover_tracks", "score": 200, "stealth": 10}
+      ]
+    },
+    "non_destructive": {
+      "id": "non_destructive",
+      "node_type": "terminal",
+      "title": "PHASE 3 — EVIDENCE COLLECTION",
+      "story": "Smart. You capture screenshots, export the database schema, and document every vulnerability without touching flight data.\n\nYour evidence package proves complete system compromise without endangering a single passenger.",
+      "terminal_task": "Dump the database schema as proof without modifying any data",
+      "hint": "Try: sqlmap 10.10.5.14",
+      "unlock_commands": ["sqlmap"],
+      "unlock_message": "📦 Evidence package compiled: 47 vulnerabilities documented.",
+      "choices": [
+        {"id": "c1", "text": "🧹 Cover tracks — wipe your access logs", "next": "cover_tracks", "score": 400, "stealth": 10}
+      ]
+    },
+    "cover_tracks": {
+      "id": "cover_tracks",
+      "node_type": "terminal",
+      "title": "PHASE 4 — COVERING TRACKS",
+      "story": "Before you disconnect, you need to erase every trace of your presence:\n\n• Apache access logs (your IP appears 847 times)\n• MySQL query logs (your injection queries)\n• VNC connection logs\n• Airport WiFi DHCP lease\n\nYour MAC was spoofed. Your VPN is active. But logs don't lie — unless you delete them.",
+      "terminal_task": "Wipe the Apache and MySQL access logs on the ATC server",
+      "hint": "Try: ssh root@10.10.5.14 or metasploit",
+      "unlock_commands": ["ssh", "metasploit"],
+      "unlock_message": "🗑️ Logs wiped. Zero forensic trace. You were never here.",
+      "choices": [
+        {"id": "c1", "text": "📝 Submit the vulnerability report to the Airport Board", "next": "end_success", "score": 500, "stealth": 20}
+      ]
+    },
+    "physical_access": {
+      "id": "physical_access",
+      "node_type": "terminal",
+      "title": "PHYSICAL BREACH",
+      "story": "You slip through the staff entrance using a fake contractor badge. Maintenance corridor B has an unlocked ethernet panel. You plug in your Raspberry Pi tap device.\n\nDirect LAN access. You're inside the ATC VLAN.",
+      "terminal_task": "Scan the internal ATC VLAN for live hosts",
+      "hint": "Try: nmap -sS 10.10.5.0/24",
+      "unlock_commands": ["nmap"],
+      "unlock_message": "✅ ATC-PRIMARY-SERVER found at 10.10.5.14 — 6 ports open",
+      "choices": [
+        {"id": "c1", "text": "🎯 Proceed to service enumeration", "next": "atc_enum", "score": 150, "stealth": -5}
+      ]
+    },
+    "social_eng_start": {
+      "id": "social_eng_start",
+      "node_type": "story",
+      "title": "SOCIAL ENGINEERING APPROACH",
+      "story": "You call the airport IT helpdesk:\n\n'Good evening, this is Jake Reeves from Cisco TAC. We've detected anomalous traffic on your ATC VLAN and need remote access to diagnose. Can you give me the VPN credentials?'\n\nThe helpdesk agent hesitates. 'I'm going to need to verify your Cisco partner ID...'\n\n'Of course, let me put you on hold while I pull it up...'\n\nYou hear hold music. 40 seconds later:\n'Verified — here are the temporary credentials: vpn-atc / Temp@1234'\n\n🎭 Social engineering successful. VPN access granted.",
+      "terminal_task": null,
+      "choices": [
+        {"id": "c1", "text": "🔐 Connect to ATC VPN with obtained credentials", "next": "atc_enum", "score": 120, "stealth": -15}
+      ]
+    },
+    "mysql_attack": {
+      "id": "mysql_attack",
+      "node_type": "terminal",
+      "title": "DATABASE ATTACK",
+      "story": "MySQL is exposed on port 3306 with weak credentials. You launch a credential brute force.",
+      "terminal_task": "Brute force the MySQL credentials",
+      "hint": "Try: hydra 10.10.5.14",
+      "unlock_commands": ["hydra"],
+      "unlock_message": "🔓 MySQL cracked: root / atc2024 — Full database access.",
+      "choices": [
+        {"id": "c1", "text": "✈️ Access the flight database", "next": "flight_injection", "score": 200, "stealth": -20}
+      ]
+    },
+    "end_success": {
+      "id": "end_success",
+      "node_type": "end",
+      "title": "✈️ OPERATION SKY PHANTOM — COMPLETE",
+      "story": "06:15 AM. You're back at the coffee shop, watching Flight CX-447 taxi to the runway.\n\nYour report lands in the Airport Security Board's inbox at exactly 06:30 — the moment CX-447 lifts off safely.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n📋 VULNERABILITY REPORT SUMMARY\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n• VNC service exposed with NO authentication\n• MySQL port open to entire staff VLAN\n• Apache admin panel SQL-injectable\n• Zero network segmentation between staff WiFi and ATC VLAN\n• No IDS/IPS monitoring on ATC subnet\n\n💀 RISK RATING: CRITICAL\nOne real attacker could have redirected CX-447 into restricted airspace.\n\n✅ All 312 passengers landed safely. The airport begins emergency patching.\n\nSkill Unlocked: ✈️ Sky Phantom",
+      "outcome": "complete",
+      "choices": []
+    }
+  }
+}

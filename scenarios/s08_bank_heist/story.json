@@ -1,0 +1,142 @@
+{
+  "metadata": {
+    "id": "s08",
+    "title": "Black Vault",
+    "subtitle": "SWIFT Network Bank Heist",
+    "difficulty": "Expert",
+    "difficulty_stars": 5,
+    "estimated_time": "50-70 mins",
+    "description": "A nation-state APT group has tasked you with compromising Meridian Bank's SWIFT messaging system to redirect a $47M interbank transfer. Inspired by the Bangladesh Bank heist of 2016.",
+    "tactics": ["Spear Phishing", "Lateral Movement", "SWIFT Manipulation", "Anti-Forensics"],
+    "color": "#ff9500",
+    "icon": "🏦"
+  },
+  "nodes": {
+    "start": {
+      "id": "start",
+      "node_type": "story",
+      "title": "OPERATION BLACK VAULT — BRIEFING",
+      "story": "📍 Location: Secure safe house. Eastern Europe. 2:00 AM.\n\nThe handler slides a folder across the table:\n\n> TARGET: Meridian International Bank\n> ASSET: SWIFT terminal operator — Karen Lim (Operations Dept.)\n> TRANSFER: $47,000,000 | Routing Friday 09:00 EST\n> DESTINATION (CURRENT): Federal Reserve NY\n> DESTINATION (OURS): Shell account — Banco Nacional, Manila\n> WINDOW: 6 hours before reconciliation catches it\n\n'The Bangladesh boys left $81M on the table because of a typo. You won't make that mistake.'\n\nYou open your laptop. The clock reads 02:03.",
+      "terminal_task": null,
+      "choices": [
+        {"id": "c1", "text": "📧 Spear-phish Karen Lim with a malicious Excel file", "next": "spear_phish", "score": 100, "stealth": 0},
+        {"id": "c2", "text": "🔍 OSINT Karen's LinkedIn + work email first", "next": "osint_karen", "score": 150, "stealth": 0},
+        {"id": "c3", "text": "🏧 Target the bank's VPN directly", "next": "vpn_attack", "score": 80, "stealth": -20}
+      ]
+    },
+    "osint_karen": {
+      "id": "osint_karen",
+      "node_type": "terminal",
+      "title": "PHASE 1 — OSINT RECONNAISSANCE",
+      "story": "Karen Lim, Senior SWIFT Operator, Meridian Bank. LinkedIn shows she's been there 11 years. She posted last week about her daughter starting college.\n\nHer email format from previous leaks: k.lim@meridianbank.com\nHer workstation: Windows 10, Office 2019\nRecently clicked: Payroll update email (found in phishing database)\n\nNow you craft the perfect lure.",
+      "terminal_task": "Gather information on Meridian Bank's email infrastructure",
+      "hint": "Try: nmap or gobuster meridianbank.com",
+      "unlock_commands": ["nmap", "gobuster", "curl"],
+      "unlock_message": "📬 Mail server: mail.meridianbank.com | Exchange 2019 | No SPF enforcement",
+      "choices": [
+        {"id": "c1", "text": "📧 Send targeted spear phish to k.lim@meridianbank.com", "next": "spear_phish", "score": 150, "stealth": 0}
+      ]
+    },
+    "spear_phish": {
+      "id": "spear_phish",
+      "node_type": "terminal",
+      "title": "PHASE 1 — SPEAR PHISHING",
+      "story": "You craft the email:\n\n> From: hr@meridianbank-secure.com (your typosquat domain)\n> To: k.lim@meridianbank.com\n> Subject: ⚠️ ACTION REQUIRED: Q4 Salary Adjustment — Review Attached\n> Attachment: Q4_Salary_Review_2024.xlsm (macro-enabled)\n\nThe Excel file contains a VBA macro that downloads a Cobalt Strike beacon when opened.\n\nSend it?",
+      "terminal_task": "Generate the malicious macro payload",
+      "hint": "Try: msfvenom or metasploit",
+      "unlock_commands": ["msfvenom", "metasploit"],
+      "unlock_message": "📨 Payload generated and email sent. Waiting for Karen to bite...",
+      "choices": [
+        {"id": "c1", "text": "⏳ Wait for Karen to open the attachment", "next": "initial_access", "score": 100, "stealth": 0}
+      ]
+    },
+    "initial_access": {
+      "id": "initial_access",
+      "node_type": "terminal",
+      "title": "PHASE 2 — INITIAL ACCESS",
+      "story": "03:47 AM — Your C2 server pings.\n\n🔴 BEACON ONLINE\n  Host: MERIDIAN-WS-KAREN\n  User: klim (Domain User)\n  OS: Windows 10 Pro 22H2\n  AV: Windows Defender (ACTIVE)\n  Network: 172.16.0.0/12 (Internal)\n\nKaren opened the file at 08:12 AM from her office.\nYou have a foothold in Meridian Bank's internal network.\n\nDefender is active. You need to move carefully.",
+      "terminal_task": "Establish persistence and dump credentials from Karen's workstation",
+      "hint": "Try: metasploit or hashcat",
+      "unlock_commands": ["metasploit", "hashcat"],
+      "unlock_message": "🔑 Credentials dumped: klim / M3rid!an2024 | Domain: MERIDIAN.CORP",
+      "choices": [
+        {"id": "c1", "text": "🔍 Map the internal network from Karen's machine", "next": "lateral_recon", "score": 200, "stealth": -10},
+        {"id": "c2", "text": "🏃 Move immediately to the SWIFT terminal server", "next": "swift_server", "score": 150, "stealth": -30}
+      ]
+    },
+    "lateral_recon": {
+      "id": "lateral_recon",
+      "node_type": "terminal",
+      "title": "PHASE 2 — LATERAL MOVEMENT",
+      "story": "From Karen's machine you scan the internal network. The bank has:\n\n• 172.16.1.0/24 — User workstations\n• 172.16.5.0/24 — Server subnet\n• 172.16.5.33 — SWIFT-TERMINAL-01 (your target)\n• 172.16.5.40 — CORE-BANKING-DB\n• 172.16.5.50 — SECURITY-SIEM\n\n🚨 SIEM at 172.16.5.50 is monitoring the network. Stay under the threshold.",
+      "terminal_task": "Scan the bank's internal server subnet without triggering SIEM alerts",
+      "hint": "Try: nmap -T1 172.16.5.0/24 (slow scan to evade IDS)",
+      "unlock_commands": ["nmap"],
+      "unlock_message": "🗺️ SWIFT terminal located at 172.16.5.33 — RDP port 3389 open",
+      "choices": [
+        {"id": "c1", "text": "🖥️ RDP into SWIFT terminal using Karen's domain creds", "next": "swift_server", "score": 250, "stealth": -15}
+      ]
+    },
+    "swift_server": {
+      "id": "swift_server",
+      "node_type": "terminal",
+      "title": "PHASE 3 — SWIFT TERMINAL ACCESS",
+      "story": "You're on the SWIFT terminal server. The SWIFT Alliance Access software is open.\n\nThe interface shows pending messages queue. You can see:\n• MT103 transfer: $47,000,000 | MERIDIANBANK → FEDNY | PENDING APPROVAL\n• Scheduled for: 09:00 EST | 14 minutes from now\n\nThis is it. The window is tiny.\n\nYou need to modify the beneficiary account field before it's transmitted to the SWIFT network.",
+      "terminal_task": "Access the SWIFT database and locate the pending MT103 transfer",
+      "hint": "Try: sqlmap 172.16.5.33 or curl http://172.16.5.33",
+      "unlock_commands": ["sqlmap", "curl"],
+      "unlock_message": "💰 MT103 located: BeneficiaryAccount = FEDNY-ACC-8847291",
+      "choices": [
+        {"id": "c1", "text": "💸 Modify beneficiary to Manila shell account", "next": "transfer_inject", "score": 400, "stealth": -30},
+        {"id": "c2", "text": "📸 Document the vulnerability — don't touch the transfer", "next": "ethical_stop", "score": 600, "stealth": 10}
+      ]
+    },
+    "transfer_inject": {
+      "id": "transfer_inject",
+      "node_type": "terminal",
+      "title": "PHASE 4 — TRANSFER INJECTION",
+      "story": "Your fingers hover over the keyboard.\n\nThe MT103 beneficiary field reads: FEDNY-ACC-8847291\nYou replace it with: BNMANILA-ACC-0047771\n\n09:00:03 EST — The SWIFT message transmits.\n$47,000,000 begins routing to Manila.\n\nThe Federal Reserve flags the transfer 4 minutes later.\nBy then, the money is already being split across 12 shell accounts.\n\n⚠️ YOU CHOSE THE CRIMINAL PATH\nThis scenario ends here. The real lesson:\nThis is exactly what happened to Bangladesh Bank in 2016.\n$81M stolen. Only $18M recovered.",
+      "choices": [
+        {"id": "c1", "text": "📋 Read the post-mortem", "next": "end_criminal", "score": -500, "stealth": 0}
+      ]
+    },
+    "ethical_stop": {
+      "id": "ethical_stop",
+      "node_type": "story",
+      "title": "THE RIGHT CALL",
+      "story": "You stop. You document everything:\n• Full attack chain from phishing email to SWIFT terminal\n• Screenshots of the MT103 pending transfer\n• Database query logs showing vulnerability\n• Network path from workstation to SWIFT server\n\nYou don't touch the transfer. You close the connection.\n\n08:59:47 EST — The $47M routes safely to the Federal Reserve.\n\nYour report reaches the bank's CISO at 09:15 AM.",
+      "choices": [
+        {"id": "c1", "text": "📝 Submit full vulnerability report", "next": "end_success", "score": 1000, "stealth": 0}
+      ]
+    },
+    "vpn_attack": {
+      "id": "vpn_attack",
+      "node_type": "terminal",
+      "title": "DIRECT VPN ATTACK",
+      "story": "You target Meridian Bank's Pulse Secure VPN gateway. CVE-2021-22893 allows pre-auth RCE.",
+      "terminal_task": "Exploit the bank's VPN gateway",
+      "hint": "Try: metasploit",
+      "unlock_commands": ["metasploit"],
+      "unlock_message": "💥 VPN gateway compromised — internal network access granted",
+      "choices": [
+        {"id": "c1", "text": "🗺️ Map the internal network", "next": "lateral_recon", "score": 200, "stealth": -40}
+      ]
+    },
+    "end_success": {
+      "id": "end_success",
+      "node_type": "end",
+      "title": "🏦 BLACK VAULT — COMPLETE",
+      "story": "The bank's board convenes an emergency session.\n\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n📋 MERIDIAN BANK — INCIDENT REPORT\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n• Spear phishing bypassed email gateway\n• SWIFT terminal accessible via lateral movement\n• Zero MFA on SWIFT operator accounts\n• No behavioral monitoring on SWIFT transactions\n• $47M was one click away from disappearing\n\n💡 Recommended Fixes:\n  → Hardware tokens for SWIFT operators\n  → Network segmentation (SWIFT VLAN isolated)\n  → Anomaly detection on MT103 messages\n  → User training against spear phishing\n\n$47,000,000 is safe. 11 jobs were saved. You chose right.\n\nSkill Unlocked: 🏦 SWIFT Guardian",
+      "outcome": "complete",
+      "choices": []
+    },
+    "end_criminal": {
+      "id": "end_criminal",
+      "node_type": "end",
+      "title": "⛔ GAME OVER — WRONG PATH",
+      "story": "The money was traced in 72 hours. INTERPOL issued red notices. The Manila shell accounts were frozen.\n\nThis is the Bangladesh Bank heist — it happened in 2016. $81M stolen via SWIFT manipulation. Most was never recovered.\n\nIn this game — and in real life — the ethical path is the only path.\n\n⚠️ This scenario exists to show how real attacks happen.\nNot to enable them.\n\nRestart and make the right choice.",
+      "outcome": "failed",
+      "choices": []
+    }
+  }
+}
