@@ -1,0 +1,85 @@
+{
+  "metadata": {
+    "id": "s05",
+    "title": "The Flag Hunt",
+    "subtitle": "CTF-Style Challenges",
+    "difficulty": "Hard",
+    "difficulty_stars": 3,
+    "estimated_time": "45-60 mins",
+    "description": "A multi-stage CTF competition. Find all 5 hidden flags across web, crypto, forensics, reversing, and OSINT challenges.",
+    "tactics": ["Web Exploitation", "Cryptography", "Digital Forensics", "Reverse Engineering", "OSINT"]
+  },
+  "nodes": {
+    "start": {
+      "id": "start",
+      "title": "CTF Begins",
+      "story": "🚩 Welcome to WarGaming CTF 2025\n\nYou have 5 categories, each with one flag:\n• Web (100pts)\n• Crypto (150pts)\n• Forensics (200pts)\n• Reversing (250pts)\n• OSINT (300pts)\n\nWhere do you start?",
+      "choices": [
+        {"id": "c1", "text": "🌐 Web challenge", "next": "web_chall", "score": 0, "stealth": 0},
+        {"id": "c2", "text": "🔐 Crypto challenge", "next": "crypto_chall", "score": 0, "stealth": 0},
+        {"id": "c3", "text": "🔍 OSINT challenge (easiest entry)", "next": "osint_chall", "score": 0, "stealth": 0}
+      ]
+    },
+    "web_chall": {
+      "id": "web_chall",
+      "title": "Web: Cookie Monster",
+      "story": "The challenge site has a login portal. The hint says 'sometimes admins hide in plain sight'.\n\nYou check the cookies:\ndocument.cookie = 'role=user; isAdmin=false'\n\nHmm...",
+      "choices": [
+        {"id": "c1", "text": "🍪 Modify cookie: isAdmin=true", "next": "web_flag", "score": 100, "stealth": 0},
+        {"id": "c2", "text": "💉 Try SQLi on login", "next": "web_sqli", "score": 80, "stealth": 0}
+      ]
+    },
+    "web_flag": {
+      "id": "web_flag",
+      "title": "🚩 Web Flag Captured!",
+      "story": "You modify the cookie in DevTools and reload. The admin panel opens:\n\n🎉 FLAG: flag{c00k13_m0nst3r_w3b}\n\nWeb Challenge: ✅ (+100pts)",
+      "flag": "flag{c00k13_m0nst3r_w3b}",
+      "choices": [
+        {"id": "c1", "text": "Next challenge →", "next": "crypto_chall", "score": 100, "stealth": 0}
+      ]
+    },
+    "crypto_chall": {
+      "id": "crypto_chall",
+      "title": "Crypto: Caesar Shift",
+      "story": "You receive an encrypted message:\n\nZOORZ LV KDFNHG. IOD: iodj{fubswr_pdvwhu}\n\nIt looks like a Caesar cipher. What's the shift?",
+      "choices": [
+        {"id": "c1", "text": "Try shift of 3", "next": "crypto_flag", "score": 150, "stealth": 0},
+        {"id": "c2", "text": "Try shift of 13 (ROT13)", "next": "crypto_wrong", "score": -10, "stealth": 0}
+      ]
+    },
+    "crypto_flag": {
+      "id": "crypto_flag",
+      "title": "🚩 Crypto Flag Captured!",
+      "story": "Decrypted: 'WOLOG IS HACKED. FLA: flag{crypto_master}'\n\n🎉 FLAG: flag{crypto_master}\n\nCrypto Challenge: ✅ (+150pts)",
+      "flag": "flag{crypto_master}",
+      "choices": [
+        {"id": "c1", "text": "Next challenge →", "next": "osint_chall", "score": 150, "stealth": 0}
+      ]
+    },
+    "osint_chall": {
+      "id": "osint_chall",
+      "title": "OSINT: Find the Ghost",
+      "story": "Challenge: Find the Twitter username of 'Alex Reeves' who works at DataVault Corp. Their profile picture is a black cat.\n\nYou search LinkedIn, Twitter, GitHub...",
+      "choices": [
+        {"id": "c1", "text": "🐦 Search Twitter: DataVault Alex black cat", "next": "osint_flag", "score": 300, "stealth": 0},
+        {"id": "c2", "text": "🔗 Check GitHub for commits", "next": "osint_github", "score": 250, "stealth": 0}
+      ]
+    },
+    "osint_flag": {
+      "id": "osint_flag",
+      "title": "🚩 OSINT Flag Captured!",
+      "story": "Found @_alexreeves_ — profile pic: black cat, bio mentions DataVault Corp.\n\nHidden in their banner image metadata:\n🎉 FLAG: flag{0s1nt_pr0_f1nd3r}\n\nOSINT Challenge: ✅ (+300pts)",
+      "flag": "flag{0s1nt_pr0_f1nd3r}",
+      "choices": [
+        {"id": "c1", "text": "🏆 All flags captured!", "next": "end_success", "score": 300, "stealth": 0}
+      ]
+    },
+    "end_success": {
+      "id": "end_success",
+      "title": "🏆 The Flag Hunt — COMPLETE",
+      "story": "Flags captured:\n🚩 flag{c00k13_m0nst3r_w3b}\n🚩 flag{crypto_master}\n🚩 flag{0s1nt_pr0_f1nd3r}\n\n📊 CTF Score: 550/1000pts\n\nSkill Unlocked: 🚩 CTF Champion",
+      "outcome": "complete",
+      "choices": []
+    }
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "metadata": {
+    "id": "s06",
+    "title": "The Mole",
+    "subtitle": "Insider Threat Scenario",
+    "difficulty": "Expert",
+    "difficulty_stars": 5,
+    "estimated_time": "40-60 mins",
+    "description": "You ARE the insider. An employee with legitimate access but malicious intent. Exfiltrate the CEO's emails without triggering DLP or SIEM alerts.",
+    "tactics": ["Privilege Abuse", "Data Exfiltration", "Log Tampering", "Steganography", "Cover Tracks"]
+  },
+  "nodes": {
+    "start": {
+      "id": "start",
+      "title": "Day 1: The Mole",
+      "story": "📍 You are Marcus Chen, IT Administrator at GlobalBank.\n\nYou have legitimate access to email servers, network logs, and backup systems. Your real employer: a competing firm.\n\nObjective: Extract CEO's emails from last 90 days without triggering alerts.\n\nYour first move?",
+      "choices": [
+        {"id": "c1", "text": "📧 Access CEO mailbox directly (high risk)", "next": "direct_access", "score": 50, "stealth": -40},
+        {"id": "c2", "text": "🔍 Check SIEM alert thresholds first", "next": "siem_recon", "score": 100, "stealth": 0},
+        {"id": "c3", "text": "🤝 Social engineer the CEO's assistant", "next": "assistant_social", "score": 80, "stealth": -10}
+      ]
+    },
+    "siem_recon": {
+      "id": "siem_recon",
+      "title": "Knowing the Watchers",
+      "story": "You check the SIEM (Splunk) configuration — it alerts on:\n• >500 emails accessed per hour\n• Access to mailboxes not in your role\n• Bulk downloads >100MB\n• After-hours access (10PM-6AM)\n\nNow you know the limits. Stay under the radar.",
+      "choices": [
+        {"id": "c1", "text": "⏱️ Slow-drip access — 50 emails/hour during work hours", "next": "slow_exfil", "score": 200, "stealth": 0},
+        {"id": "c2", "text": "🔧 Modify SIEM rules to whitelist yourself", "next": "siem_tamper", "score": 150, "stealth": -20}
+      ]
+    },
+    "slow_exfil": {
+      "id": "slow_exfil",
+      "title": "Slow & Steady",
+      "story": "Over 3 days you access 147 emails staying under all thresholds. Now — how to get them out? DLP monitors outbound email and USB.",
+      "choices": [
+        {"id": "c1", "text": "🖼️ Hide data in image using steganography", "next": "stego_exfil", "score": 300, "stealth": 0},
+        {"id": "c2", "text": "☁️ Upload to personal cloud via allowed app", "next": "cloud_exfil", "score": 250, "stealth": -10},
+        {"id": "c3", "text": "📠 Print and physically smuggle out", "next": "physical_exfil", "score": 200, "stealth": -5}
+      ]
+    },
+    "stego_exfil": {
+      "id": "stego_exfil",
+      "title": "Steganography",
+      "story": "Using steghide, you embed the encrypted email archive into a family vacation photo (vacation.jpg).\n\nsteghide embed -cf vacation.jpg -sf emails.7z -p Secr3t!\n\nYou email the photo to your personal Gmail. DLP sees: 'vacation.jpg - image - clean.'\n\n✅ Exfiltration complete. Zero alerts triggered.",
+      "choices": [
+        {"id": "c1", "text": "🧹 Cover tracks — delete logs", "next": "cover_tracks", "score": 200, "stealth": 10}
+      ]
+    },
+    "cover_tracks": {
+      "id": "cover_tracks",
+      "title": "Covering Tracks",
+      "story": "You clear:\n• Exchange admin audit logs for your account\n• Splunk raw events from those 3 days\n• Browser history on work PC\n• Modify file timestamps\n\nYou submit your resignation the next day. Nobody suspects a thing.",
+      "choices": [
+        {"id": "c1", "text": "🏆 Mission Complete — You got away", "next": "end_success", "score": 500, "stealth": 20}
+      ]
+    },
+    "direct_access": {
+      "id": "direct_access",
+      "title": "SIEM Alert Triggered!",
+      "story": "🚨 Splunk Alert: Unauthorized mailbox access\n   User: mchen\n   Target mailbox: ceo@globalbank.com\n   Time: 2024-01-15 14:32:11\n\nSecurity team is reviewing the alert. You have minutes.",
+      "choices": [
+        {"id": "c1", "text": "🏃 Abort and cover tracks quickly", "next": "siem_recon", "score": -50, "stealth": -30},
+        {"id": "c2", "text": "🎭 Create a false incident ticket to distract SOC", "next": "distraction", "score": 100, "stealth": 10}
+      ]
+    },
+    "end_success": {
+      "id": "end_success",
+      "title": "🏆 The Mole — COMPLETE",
+      "story": "You successfully exfiltrated the CEO's emails, evaded DLP and SIEM, and covered all tracks.\n\n📊 Debrief (Defender Lessons):\n• Insider threats bypass perimeter security entirely\n• DLP needs behavioral analytics, not just rules\n• Steganography is nearly invisible to signature-based DLP\n• Log integrity monitoring is critical\n• Zero trust — even admins need least privilege\n\nSkill Unlocked: 🕵️ Insider Threat Analyst",
+      "outcome": "complete",
+      "choices": []
+    }
+  }
+}

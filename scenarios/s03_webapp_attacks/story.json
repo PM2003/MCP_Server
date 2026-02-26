@@ -1,0 +1,86 @@
+{
+  "metadata": {
+    "id": "s03",
+    "title": "Web of Lies",
+    "subtitle": "Web Application Attacks",
+    "difficulty": "Hard",
+    "difficulty_stars": 3,
+    "estimated_time": "25-40 mins",
+    "description": "A government contractor's web portal holds classified project data. Exploit its vulnerabilities to retrieve the secret project codename.",
+    "tactics": ["SQL Injection", "XSS", "Directory Traversal", "IDOR", "File Upload Bypass"]
+  },
+  "nodes": {
+    "start": {
+      "id": "start",
+      "title": "Target Assessment",
+      "story": "Target: https://contractor-portal.gov\nYou open the site and find a login form and a search bar. Where do you begin?",
+      "choices": [
+        {"id": "c1", "text": "🗺️ Directory brute force", "next": "dir_enum", "score": 60, "stealth": -5},
+        {"id": "c2", "text": "💉 Test login form for SQLi", "next": "sqli_login", "score": 80, "stealth": -5},
+        {"id": "c3", "text": "🔍 Check page source & JS files", "next": "recon_source", "score": 100, "stealth": 0}
+      ]
+    },
+    "recon_source": {
+      "id": "recon_source",
+      "title": "Source Code Recon",
+      "story": "In the JS source you spot a commented-out endpoint:\n<!-- DEBUG: /api/v1/projects?id=1 -->\n\nAnd a suspicious parameter in the search form: ?query=\nThis looks injectable.",
+      "choices": [
+        {"id": "c1", "text": "💉 Test the search query for SQLi", "next": "sqli_search", "score": 100, "stealth": -5},
+        {"id": "c2", "text": "🔢 Test IDOR on /api/v1/projects", "next": "idor", "score": 120, "stealth": 0}
+      ]
+    },
+    "sqli_search": {
+      "id": "sqli_search",
+      "title": "SQL Injection Attack",
+      "story": "You run sqlmap against the search endpoint. It confirms boolean-based blind SQL injection.",
+      "command": "sqlmap",
+      "choices": [
+        {"id": "c1", "text": "📂 Dump the projects table", "next": "sqli_dump", "score": 200, "stealth": -20},
+        {"id": "c2", "text": "🔑 Go for user credentials table", "next": "sqli_creds", "score": 150, "stealth": -15}
+      ]
+    },
+    "sqli_dump": {
+      "id": "sqli_dump",
+      "title": "Data Extraction",
+      "story": "The dump reveals:\n\nprojects table:\n| id | codename     | classification |\n|----|--------------|----------------|\n| 1  | OPERATION_X  | UNCLASSIFIED   |\n| 2  | IRON_VEIL    | SECRET         |\n| 3  | PHANTOM_CORE | TOP SECRET     |\n\n🎯 FLAG: flag{SQL_1nj3ct10n_m4st3r}",
+      "flag": "flag{SQL_1nj3ct10n_m4st3r}",
+      "choices": [
+        {"id": "c1", "text": "🏆 Mission Complete", "next": "end_success", "score": 300, "stealth": 0}
+      ]
+    },
+    "dir_enum": {
+      "id": "dir_enum",
+      "title": "Directory Discovery",
+      "story": "Gobuster finds hidden endpoints including /admin/backup.zip — a full backup of the web application!",
+      "command": "gobuster",
+      "choices": [
+        {"id": "c1", "text": "📥 Download backup.zip", "next": "backup_analysis", "score": 200, "stealth": -10},
+        {"id": "c2", "text": "🔐 Try to access /admin", "next": "sqli_login", "score": 100, "stealth": -10}
+      ]
+    },
+    "sqli_login": {
+      "id": "sqli_login",
+      "title": "Authentication Bypass",
+      "story": "You try: Username: admin'-- Password: anything\n\n✅ Login successful! Classic SQLi authentication bypass.\nYou're now logged in as administrator.",
+      "choices": [
+        {"id": "c1", "text": "📂 Access classified projects", "next": "sqli_dump", "score": 150, "stealth": 0}
+      ]
+    },
+    "idor": {
+      "id": "idor",
+      "title": "IDOR Exploitation",
+      "story": "You iterate the project IDs: /api/v1/projects?id=1, 2, 3...\nAt id=7 you get a 200 response with classified data:\n{\"codename\": \"PHANTOM_CORE\", \"status\": \"ACTIVE\", \"budget\": \"$4.2B\"}\n\n🎯 FLAG: flag{1D0R_f1nd3r}",
+      "flag": "flag{1D0R_f1nd3r}",
+      "choices": [
+        {"id": "c1", "text": "🏆 Report findings", "next": "end_success", "score": 300, "stealth": 0}
+      ]
+    },
+    "end_success": {
+      "id": "end_success",
+      "title": "🏆 Web of Lies — COMPLETE",
+      "story": "You've successfully compromised the contractor portal and retrieved the classified project information.\n\n📊 Debrief:\n• Recon & enumeration: ✅\n• SQL injection: ✅\n• Data exfiltration: ✅\n\nSkill Unlocked: 🕷️ Web Exploiter",
+      "outcome": "complete",
+      "choices": []
+    }
+  }
+}

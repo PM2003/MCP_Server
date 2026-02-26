@@ -1,0 +1,83 @@
+{
+  "metadata": {
+    "id": "s01",
+    "title": "Operation Phantom Mail",
+    "subtitle": "Social Engineering & Phishing",
+    "difficulty": "Medium",
+    "difficulty_stars": 2,
+    "estimated_time": "20-30 mins",
+    "description": "A corporate executive has the credentials you need. Your mission: craft the perfect phishing campaign to steal them without raising alarms.",
+    "tactics": ["Spear Phishing", "OSINT", "Credential Harvesting", "Pretexting"]
+  },
+  "nodes": {
+    "start": {
+      "id": "start",
+      "title": "Briefing",
+      "story": "📍 Location: Your dark apartment. 02:14 AM.\n\nA secure message arrives on your encrypted terminal:\n\n> TARGET: CorpX Inc. CFO — James Harrington\n> OBJECTIVE: Obtain VPN credentials\n> INTEL: James uses Gmail, loves golf, has a dog named 'Biscuit'\n\nYour first move?",
+      "choices": [
+        {"id": "c1", "text": "🔍 Run OSINT on James Harrington first", "next": "osint", "score": 50, "stealth": 0},
+        {"id": "c2", "text": "📧 Send generic phishing email immediately", "next": "generic_phish", "score": -20, "stealth": -10},
+        {"id": "c3", "text": "💼 Research CorpX's IT infrastructure", "next": "infra_recon", "score": 40, "stealth": 0}
+      ]
+    },
+    "osint": {
+      "id": "osint",
+      "title": "OSINT Phase",
+      "story": "You fire up your toolkit. LinkedIn shows James is VP of Finance, went to MIT, plays golf every Sunday. His Twitter mentions a charity golf tournament next week.\n\nYou find his corporate email format: j.harrington@corpx.com",
+      "command": "theHarvester -d corpx.com -b google,linkedin",
+      "command_output": "[*] Emails found:\n   j.harrington@corpx.com\n   it.support@corpx.com\n[*] Hosts found: mail.corpx.com, vpn.corpx.com",
+      "choices": [
+        {"id": "c1", "text": "⛳ Craft a golf tournament spear-phish", "next": "spear_phish", "score": 100, "stealth": 0},
+        {"id": "c2", "text": "🎭 Impersonate IT support", "next": "it_impersonation", "score": 80, "stealth": -5},
+        {"id": "c3", "text": "🐕 Use 'Biscuit' the dog as social hook", "next": "dog_hook", "score": 60, "stealth": 0}
+      ]
+    },
+    "spear_phish": {
+      "id": "spear_phish",
+      "title": "Crafting the Spear Phish",
+      "story": "You clone the tournament's official website and create a convincing email:\n\n> From: tournament@golfpro-invitational.net\n> Subject: Your VIP Registration — Action Required\n> Body: Dear James, your registration for the Pro-Am is confirmed. Please log in to update dietary preferences...",
+      "command": "setoolkit",
+      "choices": [
+        {"id": "c1", "text": "📤 Send the email and wait", "next": "waiting", "score": 100, "stealth": 0},
+        {"id": "c2", "text": "📞 Follow up with a fake phone call", "next": "vishing", "score": 150, "stealth": -10}
+      ]
+    },
+    "waiting": {
+      "id": "waiting",
+      "title": "The Hook",
+      "story": "4 hours later. Your terminal pings.\n\n✅ Credential Captured:\n   Username: j.harrington\n   Password: Golf2024!\n\nJames clicked the link and entered his credentials. But wait — there's a 2FA code required for VPN login. What now?",
+      "choices": [
+        {"id": "c1", "text": "⚡ Real-time phishing proxy to capture 2FA token", "next": "evilginx", "score": 200, "stealth": -15},
+        {"id": "c2", "text": "📱 SIM swap attack on James's phone", "next": "sim_swap", "score": 150, "stealth": -30},
+        {"id": "c3", "text": "🤝 Social engineer the IT helpdesk to disable 2FA", "next": "helpdesk_social", "score": 180, "stealth": -10}
+      ]
+    },
+    "evilginx": {
+      "id": "evilginx",
+      "title": "Man-in-the-Middle Phishing",
+      "story": "You deploy Evilginx2 — a reverse proxy that sits between James and the real VPN portal, capturing session tokens in real-time.\n\n[CAPTURED] Session Token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\n\n🎉 VPN ACCESS GRANTED\n\nMission complete. You're inside CorpX's network.",
+      "command": "evilginx2",
+      "outcome": "success",
+      "score_bonus": 300,
+      "choices": [
+        {"id": "c1", "text": "🏆 Mission Complete — Return to HQ", "next": "end_success", "score": 0, "stealth": 0}
+      ]
+    },
+    "generic_phish": {
+      "id": "generic_phish",
+      "title": "Rookie Mistake",
+      "story": "You send a generic 'Your password expires today' email. James's corporate email filter flags it immediately.\n\n🚨 Alert: CorpX IT Security has been notified of a phishing attempt.\nYour IP has been reported to abuse@cloudflare.com",
+      "outcome": "failed",
+      "choices": [
+        {"id": "c1", "text": "🔄 Abort and try a different approach", "next": "start", "score": -50, "stealth": -30}
+      ]
+    },
+    "end_success": {
+      "id": "end_success",
+      "title": "🏆 Operation Phantom Mail — COMPLETE",
+      "story": "You successfully infiltrated CorpX via a targeted spear phishing campaign. James never knew what hit him.\n\n📊 Debrief:\n• OSINT gathering: ✅\n• Spear phishing email: ✅\n• 2FA bypass via EvilGinx: ✅\n• Stealth maintained: ✅\n\nSkill Unlocked: 🎭 Social Engineer",
+      "outcome": "complete",
+      "choices": []
+    }
+  }
+}
