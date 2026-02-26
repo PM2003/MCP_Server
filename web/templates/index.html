@@ -16,7 +16,6 @@
       overflow-x: hidden;
     }
     
-    /* Matrix rain canvas */
     #matrix-canvas {
       position: fixed;
       top: 0; left: 0;
@@ -64,7 +63,6 @@
       letter-spacing: 3px;
     }
     
-    /* Login modal */
     .modal-overlay {
       position: fixed;
       top: 0; left: 0;
@@ -120,7 +118,6 @@
     
     .btn:hover { background: #00ff4122; box-shadow: 0 0 15px #00ff4155; }
     
-    /* Scenario grid */
     .section-title {
       font-family: 'Orbitron', monospace;
       font-size: 1em;
@@ -190,17 +187,6 @@
     
     .diff-pip.active { background: var(--accent); }
     
-    .card-tags { display: flex; gap: 8px; flex-wrap: wrap; }
-    
-    .tag {
-      font-size: 0.65em;
-      padding: 3px 8px;
-      border: 1px solid #1a1a1a;
-      color: #555;
-      letter-spacing: 1px;
-    }
-    
-    /* HUD bar */
     .hud-bar {
       position: fixed;
       bottom: 0; left: 0;
@@ -233,7 +219,7 @@
 <!-- Login Modal -->
 <div class="modal-overlay" id="loginModal">
   <div class="modal">
-    <h2>⚔️ WARGAMING</h2>
+    <h2>&#9876; WARGAMING</h2>
     <p style="color:#555; font-size:0.8em; margin-bottom:20px; letter-spacing:1px;">IDENTIFY YOURSELF, OPERATIVE</p>
     <input type="text" class="terminal-input" id="playerName" placeholder="Enter hacker alias..." maxlength="30">
     <button class="btn" onclick="initPlayer()">[ ENTER THE GRID ]</button>
@@ -251,7 +237,7 @@
   <div class="scenarios-grid" id="scenariosGrid">
     {% for s in scenarios %}
     <div class="scenario-card" style="--accent: {{s.color}}" onclick="launchScenario('{{s.id}}')">
-      <div class="card-number">MISSION_{{loop.index0 | string | zfill(2)}}</div>
+      <div class="card-number">MISSION_{{ '%02d' | format(loop.index0) }}</div>
       <div class="card-title">{{s.title}}</div>
       <div class="card-subtitle">{{s.subtitle}}</div>
       <div class="difficulty-bar">
@@ -263,15 +249,15 @@
     {% endfor %}
   </div>
   
-  <footer>⚠️ FOR EDUCATIONAL PURPOSES ONLY · ALL SCENARIOS SIMULATED · PM2003 · ROOT MAFIA</footer>
+  <footer>&#9888; FOR EDUCATIONAL PURPOSES ONLY &middot; ALL SCENARIOS SIMULATED &middot; PM2003 &middot; ROOT MAFIA</footer>
 </div>
 
 <!-- HUD Bar -->
 <div class="hud-bar" id="hudBar" style="display:none">
-  <div class="hud-item">👤 OPERATIVE: <span id="hudPlayer">-</span></div>
-  <div class="hud-item">⭐ SCORE: <span id="hudScore">0</span></div>
-  <div class="hud-item">🕵️ STEALTH: <span id="hudStealth">100%</span></div>
-  <div class="hud-item">🚩 FLAGS: <span id="hudFlags">0</span></div>
+  <div class="hud-item">&#128100; OPERATIVE: <span id="hudPlayer">-</span></div>
+  <div class="hud-item">&#11088; SCORE: <span id="hudScore">0</span></div>
+  <div class="hud-item">&#128373; STEALTH: <span id="hudStealth">100%</span></div>
+  <div class="hud-item">&#128169; FLAGS: <span id="hudFlags">0</span></div>
 </div>
 
 <script>
