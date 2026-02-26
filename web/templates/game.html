@@ -3,445 +3,520 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WarGaming — Mission</title>
+  <title>WarGaming — {{ story.meta.title }}</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700&display=swap');
     *{margin:0;padding:0;box-sizing:border-box}
-    :root{--g:#00ff41;--r:#ff0040;--b:#00d4ff;--y:#ffd700;--dim:#1a1a1a}
-    body{background:#000;color:var(--g);font-family:'Share Tech Mono',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column}
+    :root{--g:#00ff41;--b:#00d4ff;--r:#ff0040;--y:#ffd700;--p:#9b59b6}
+    html,body{height:100%;overflow:hidden}
+    body{background:#000;color:#ccc;font-family:'Share Tech Mono',monospace;display:flex;flex-direction:column}
 
-    /* ── TOP BAR ── */
-    #topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;
-      background:#050505;border-bottom:1px solid #111;flex-shrink:0;gap:20px;flex-wrap:wrap}
-    .tb-mission{font-family:'Orbitron',monospace;font-size:.75em;color:var(--b);letter-spacing:3px}
-    .tb-stats{display:flex;gap:20px;font-size:.75em}
-    .stat{color:#444}.stat span{color:var(--g)}
-    .stealth-bar{width:100px;height:3px;background:#111;border-radius:2px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:6px}
-    .stealth-fill{height:100%;width:100%;background:var(--g);transition:width .5s,background .5s}
-    #btn-abort{background:transparent;border:1px solid #ff004044;color:#ff004088;font-family:'Share Tech Mono',monospace;
-      font-size:.7em;padding:6px 12px;cursor:pointer;letter-spacing:2px;transition:all .2s}
-    #btn-abort:hover{border-color:var(--r);color:var(--r)}
+    /* ── TOP NAV ── */
+    #nav{display:flex;align-items:center;justify-content:space-between;padding:0 20px;
+      height:44px;background:#050505;border-bottom:1px solid #0f0f0f;flex-shrink:0;gap:15px}
+    .nav-back{background:transparent;border:none;color:#333;font-family:'Share Tech Mono',monospace;
+      font-size:.7em;cursor:pointer;letter-spacing:2px;padding:6px 10px;transition:color .2s}
+    .nav-back:hover{color:#ff004088}
+    .nav-title{font-family:'Orbitron',monospace;font-size:.7em;color:var(--accent,#00ff41);letter-spacing:3px}
+    .nav-stats{display:flex;gap:18px;font-size:.68em;color:#333}
+    .ns span{color:var(--g)}
+    .stealth-mini{display:inline-block;width:50px;height:2px;background:#111;vertical-align:middle;margin-left:5px}
+    .stealth-mini-fill{height:100%;background:var(--g);transition:width .4s,background .4s}
+
+    /* ── CHAPTER HEADER ── */
+    #ch-header{padding:10px 25px;background:#030303;border-bottom:1px solid #080808;
+      display:flex;align-items:center;gap:15px;flex-shrink:0}
+    .ch-num{font-family:'Orbitron',monospace;font-size:.6em;color:#222;letter-spacing:3px}
+    .ch-title{font-family:'Orbitron',monospace;font-size:.78em;color:var(--accent,#00ff41)}
+    .ch-progress{flex:1;height:2px;background:#0f0f0f;margin-left:20px}
+    .ch-fill{height:100%;background:var(--accent,#00ff41);transition:width .6s ease}
 
     /* ── MAIN LAYOUT ── */
-    #main{display:flex;flex:1;overflow:hidden}
+    #main{flex:1;display:flex;overflow:hidden}
 
-    /* ── STORY PANEL (left) ── */
-    #story-panel{width:55%;display:flex;flex-direction:column;border-right:1px solid #111}
-    #story-header{padding:14px 20px;background:#080808;border-bottom:1px solid #111;flex-shrink:0}
-    .node-phase{font-size:.65em;color:#444;letter-spacing:3px;margin-bottom:3px}
-    .node-title{font-family:'Orbitron',monospace;font-size:.9em;color:#fff}
-    #story-scroll{flex:1;overflow-y:auto;padding:25px;scrollbar-width:thin;scrollbar-color:#111 transparent}
-    #story-text{color:#bbb;line-height:1.9;font-size:.9em;white-space:pre-wrap;margin-bottom:20px}
-    .cmd-output{background:#000;border:1px solid #00ff4122;border-left:3px solid var(--g);
-      padding:14px;margin:16px 0;font-size:.78em;color:var(--g);white-space:pre-wrap;max-height:180px;overflow-y:auto}
-    .flag-banner{background:#001a00;border:1px solid var(--g);padding:12px 15px;margin:12px 0;
-      color:var(--g);font-size:.85em;animation:glow .8s ease-in-out}
-    @keyframes glow{0%{box-shadow:0 0 0 var(--g)}50%{box-shadow:0 0 18px var(--g)}100%{box-shadow:0 0 0 var(--g)}}
-    .unlock-banner{background:#001a1a;border:1px solid var(--b);padding:12px 15px;margin:12px 0;
-      color:var(--b);font-size:.82em;animation:glow2 .8s ease-in-out}
-    @keyframes glow2{0%{box-shadow:0 0 0 var(--b)}50%{box-shadow:0 0 18px var(--b)}100%{box-shadow:0 0 0 var(--b)}}
+    /* ── SCENE PANEL ── */
+    #scene-panel{flex:1;display:flex;flex-direction:column;overflow:hidden;border-right:1px solid #0a0a0a;min-width:0}
 
-    /* ── CHOICES ── */
-    #choices-panel{padding:18px 20px;border-top:1px solid #111;background:#050505;flex-shrink:0}
-    .choices-label{font-size:.65em;color:#333;letter-spacing:3px;margin-bottom:10px}
-    .choice-btn{display:block;width:100%;background:transparent;border:1px solid #111;color:#666;
-      font-family:'Share Tech Mono',monospace;font-size:.82em;padding:11px 15px;text-align:left;
-      cursor:pointer;transition:all .2s;margin-bottom:7px;letter-spacing:.5px}
-    .choice-btn:hover{border-color:var(--g);color:var(--g);background:#00ff4108;padding-left:20px}
-    .choice-key{color:var(--g);margin-right:10px}
-    .locked-msg{color:#333;font-size:.78em;padding:8px 0;letter-spacing:1px}
+    /* scene top: location bar */
+    #scene-loc{padding:8px 22px;background:#050505;border-bottom:1px solid #080808;
+      font-size:.65em;color:#444;letter-spacing:1px;flex-shrink:0}
 
-    /* ── TERMINAL PANEL (right) ── */
-    #term-panel{width:45%;display:flex;flex-direction:column;background:#000}
-    #term-header{padding:12px 16px;background:#050505;border-bottom:1px solid #111;flex-shrink:0;display:flex;justify-content:space-between;align-items:center}
-    .term-title{font-family:'Orbitron',monospace;font-size:.65em;color:#333;letter-spacing:3px}
-    .term-status{font-size:.65em;color:#222;letter-spacing:1px}
-    #obj-bar{padding:8px 16px;background:#080808;border-bottom:1px solid #111;font-size:.72em;color:#555;flex-shrink:0;min-height:32px}
-    #obj-bar .obj-label{color:#333;margin-right:6px}
-    #obj-bar .obj-text{color:var(--y)}
-    #term-output{flex:1;overflow-y:auto;padding:12px 16px;scrollbar-width:thin;scrollbar-color:#111 transparent}
-    .tline{font-size:.78em;margin-bottom:2px;animation:fdin .15s ease forwards;opacity:0;white-space:pre-wrap;word-break:break-all}
-    @keyframes fdin{to{opacity:1}}
-    .tline.cmd{color:#fff}.tline.out{color:var(--g)}.tline.err{color:var(--r)}
-    .tline.info{color:#444}.tline.success{color:var(--b)}.tline.warn{color:var(--y)}
-    #term-input-row{display:flex;align-items:center;padding:10px 16px;border-top:1px solid #111;
-      background:#050505;flex-shrink:0}
-    #term-prompt{color:var(--g);margin-right:8px;font-size:.85em;white-space:nowrap}
-    #term-input{flex:1;background:transparent;border:none;color:var(--g);font-family:'Share Tech Mono',monospace;
-      font-size:.85em;outline:none;caret-color:var(--g)}
-    #term-input::placeholder{color:#1a1a1a}
+    /* scene body: scrollable */
+    #scene-body{flex:1;overflow-y:auto;padding:30px 30px 10px;scrollbar-width:thin;scrollbar-color:#111 transparent}
 
-    /* ── COMPLETE / END SCREENS ── */
-    .end-screen{padding:30px;text-align:center}
-    .end-screen h2{font-family:'Orbitron',monospace;font-size:1.3em;margin-bottom:15px}
-    .end-screen.success h2{color:var(--g)}
-    .end-screen.failed h2{color:var(--r)}
-    .end-debrief{text-align:left;color:#888;line-height:1.8;font-size:.85em;white-space:pre-wrap;margin-top:16px}
-    .end-btn{background:transparent;border:1px solid var(--g);color:var(--g);font-family:'Share Tech Mono',monospace;
-      font-size:.85em;padding:12px 30px;cursor:pointer;margin-top:20px;letter-spacing:2px;transition:all .2s}
-    .end-btn:hover{background:var(--g);color:#000}
+    /* cinematic dialogue */
+    .dialogue-block{margin-bottom:28px}
+    .speaker{font-size:.65em;letter-spacing:3px;color:#555;margin-bottom:6px;text-transform:uppercase}
+    .speaker.you{color:var(--accent,#00ff41)}
+    .speaker.system{color:var(--r)}
+    .speaker.handler{color:var(--y)}
+    .speaker.beacon{color:var(--r)}
+    .speech{color:#bbb;line-height:1.9;font-size:.88em}
+    .narration{color:#666;line-height:1.9;font-size:.85em;font-style:italic}
 
-    /* scrollbar */
-    ::-webkit-scrollbar{width:4px}
-    ::-webkit-scrollbar-track{background:transparent}
-    ::-webkit-scrollbar-thumb{background:#1a1a1a;border-radius:2px}
+    /* hack scene story text */
+    .story-p{color:#888;line-height:1.9;font-size:.85em;margin-bottom:20px;border-left:2px solid #111;padding-left:15px}
 
-    /* detected overlay */
-    #detected-overlay{display:none;position:fixed;inset:0;background:rgba(255,0,64,.05);
-      border:3px solid var(--r);z-index:500;pointer-events:none;
-      animation:detected 1s ease infinite alternate}
-    @keyframes detected{from{opacity:.3}to{opacity:1}}
+    /* choices */
+    #choices{padding:18px 22px;border-top:1px solid #080808;background:#030303;flex-shrink:0}
+    .choices-label{font-size:.58em;letter-spacing:4px;color:#222;margin-bottom:10px}
+    .c-btn{display:block;width:100%;background:transparent;border:1px solid #0f0f0f;color:#555;
+      font-family:'Share Tech Mono',monospace;font-size:.8em;padding:11px 16px;
+      text-align:left;cursor:pointer;transition:all .2s;margin-bottom:6px;letter-spacing:.5px}
+    .c-btn:hover{border-color:var(--accent,#00ff41);color:var(--accent,#00ff41);background:#ffffff04;padding-left:22px}
+    .c-key{color:var(--accent,#00ff41);margin-right:10px}
+    .c-locked{font-size:.72em;color:#222;padding:8px 2px;letter-spacing:1px}
+
+    /* hack unlock banner */
+    .unlock-banner{border:1px solid var(--b);background:#001a22;padding:12px 16px;
+      font-size:.78em;color:var(--b);margin-top:14px;animation:pulse-b .6s ease}
+    @keyframes pulse-b{0%{box-shadow:0 0 0}50%{box-shadow:0 0 14px var(--b)}100%{box-shadow:0 0 0}}
+
+    /* ── TERMINAL PANEL ── */
+    #term-panel{width:42%;display:flex;flex-direction:column;background:#000;flex-shrink:0}
+
+    #term-nav{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;
+      background:#030303;border-bottom:1px solid #080808;flex-shrink:0}
+    .term-label{font-family:'Orbitron',monospace;font-size:.58em;color:#222;letter-spacing:3px}
+    .term-dot{width:6px;height:6px;border-radius:50%;background:#00ff41;animation:blink 1.5s infinite}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+    #obj-bar{padding:8px 14px;background:#050505;border-bottom:1px solid #080808;flex-shrink:0;
+      font-size:.68em;min-height:30px}
+    .obj-l{color:#222;margin-right:6px}
+    .obj-t{color:var(--y)}
+
+    #term-out{flex:1;overflow-y:auto;padding:10px 14px;scrollbar-width:thin;scrollbar-color:#0f0f0f transparent}
+    .tl{font-size:.75em;margin-bottom:1px;white-space:pre-wrap;word-break:break-all;
+      animation:fi .1s ease forwards;opacity:0;line-height:1.5}
+    @keyframes fi{to{opacity:1}}
+    .tl.cmd{color:#fff;margin-top:4px;margin-bottom:4px}
+    .tl.out{color:var(--g)}
+    .tl.info{color:#333}
+    .tl.err{color:var(--r)}
+    .tl.success{color:var(--b)}
+    .tl.warn{color:var(--y)}
+
+    #term-in-row{display:flex;align-items:center;padding:9px 14px;
+      border-top:1px solid #0a0a0a;background:#030303;flex-shrink:0}
+    #prompt{color:var(--g);font-size:.8em;white-space:nowrap;margin-right:7px}
+    #cmd{flex:1;background:transparent;border:none;color:var(--g);
+      font-family:'Share Tech Mono',monospace;font-size:.8em;outline:none;caret-color:var(--g)}
+    #cmd::placeholder{color:#111}
+
+    /* ── END SCREEN ── */
+    #end-screen{display:none;position:fixed;inset:0;z-index:800;overflow-y:auto;
+      background:#000;padding:60px 40px}
+    .end-inner{max-width:800px;margin:0 auto}
+    .end-title{font-family:'Orbitron',monospace;font-size:1.5em;color:var(--accent,#00ff41);
+      margin-bottom:8px;line-height:1.3}
+    .end-score{font-size:.8em;color:#444;letter-spacing:2px;margin-bottom:40px}
+    .debrief-section{margin-bottom:30px}
+    .db-label{font-size:.62em;letter-spacing:4px;color:#333;margin-bottom:14px;padding-bottom:6px;
+      border-bottom:1px solid #0f0f0f}
+    .db-item{font-size:.8em;color:#666;padding:7px 0;border-bottom:1px solid #080808;line-height:1.6}
+    .db-item::before{content:'▸  ';color:var(--accent,#00ff41)}
+    .end-btns{display:flex;gap:12px;margin-top:40px}
+    .end-btn{background:transparent;border:1px solid var(--accent,#00ff41);color:var(--accent,#00ff41);
+      font-family:'Share Tech Mono',monospace;font-size:.8em;padding:13px 30px;
+      cursor:pointer;letter-spacing:2px;transition:all .2s}
+    .end-btn:hover{background:var(--accent,#00ff41);color:#000}
+    .end-btn.sec{border-color:#222;color:#333}
+    .end-btn.sec:hover{border-color:#444;color:#555;background:transparent}
+
+    /* SCENE TRANSITIONS */
+    .fade-in{animation:fadeIn .5s ease forwards}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+    /* DETECTED */
+    #det-overlay{display:none;position:fixed;inset:0;z-index:700;border:3px solid var(--r);
+      animation:det-pulse 1s infinite alternate;pointer-events:none}
+    @keyframes det-pulse{from{box-shadow:inset 0 0 30px #ff004022}to{box-shadow:inset 0 0 80px #ff004044}}
+
+    ::-webkit-scrollbar{width:3px}
+    ::-webkit-scrollbar-thumb{background:#0f0f0f}
   </style>
 </head>
 <body>
-<div id="detected-overlay"></div>
+<div id="det-overlay"></div>
+<div id="end-screen"></div>
 
-<!-- TOP BAR -->
-<div id="topbar">
-  <div>
-    <div class="tb-mission" id="missionName">LOADING...</div>
+<!-- NAV -->
+<div id="nav">
+  <button class="nav-back" onclick="if(confirm('Abort mission?'))window.location.href='/'">← ABORT</button>
+  <div class="nav-title" id="nav-title">{{ story.meta.title | upper }}</div>
+  <div class="nav-stats">
+    <div class="ns">SCORE <span id="s-score">0</span></div>
+    <div class="ns">STEALTH <span id="s-stealth">100%</span>
+      <span class="stealth-mini"><span class="stealth-mini-fill" id="s-fill"></span></span>
+    </div>
+    <div class="ns">FLAGS <span id="s-flags">0</span></div>
   </div>
-  <div class="tb-stats">
-    <div class="stat">SCORE <span id="s-score">0</span></div>
-    <div class="stat">STEALTH <span id="s-stealth">100%</span> <span class="stealth-bar"><span class="stealth-fill" id="s-fill"></span></span></div>
-    <div class="stat">FLAGS <span id="s-flags">0</span></div>
-    <div class="stat">STATUS <span id="s-status">&#128123; Ghost</span></div>
-  </div>
-  <button id="btn-abort" onclick="window.location.href='/'">&lt; ABORT</button>
+</div>
+
+<!-- CHAPTER HEADER -->
+<div id="ch-header">
+  <div class="ch-num" id="ch-num">CHAPTER 1</div>
+  <div class="ch-title" id="ch-title">Loading...</div>
+  <div class="ch-progress"><div class="ch-fill" id="ch-fill" style="width:0%"></div></div>
 </div>
 
 <!-- MAIN -->
 <div id="main">
 
-  <!-- STORY PANEL -->
-  <div id="story-panel">
-    <div id="story-header">
-      <div class="node-phase" id="nodePhase">PHASE</div>
-      <div class="node-title" id="nodeTitle">—</div>
-    </div>
-    <div id="story-scroll">
-      <div id="story-text">Establishing connection...</div>
-      <div id="story-extras"></div>
-    </div>
-    <div id="choices-panel">
-      <div class="choices-label">// SELECT ACTION</div>
-      <div id="choices-list">
-        <div class="locked-msg" id="locked-hint">&#128274; Complete the terminal objective to unlock choices.</div>
-      </div>
+  <!-- SCENE PANEL -->
+  <div id="scene-panel">
+    <div id="scene-loc">📍 Initialising...</div>
+    <div id="scene-body"></div>
+    <div id="choices">
+      <div class="choices-label">// WHAT DO YOU DO?</div>
+      <div id="choices-list"><div class="c-locked" id="c-locked">▸ Complete the terminal objective to continue...</div></div>
     </div>
   </div>
 
   <!-- TERMINAL PANEL -->
   <div id="term-panel">
-    <div id="term-header">
-      <div class="term-title">// WARGAMING TERMINAL v2.0</div>
-      <div class="term-status" id="term-status">CONNECTED</div>
+    <div id="term-nav">
+      <div class="term-label">// TERMINAL</div>
+      <div class="term-dot"></div>
     </div>
-    <div id="obj-bar">
-      <span class="obj-label">OBJECTIVE &#9658;</span>
-      <span class="obj-text" id="obj-text">Loading mission...</span>
-    </div>
-    <div id="term-output" id="termOut"></div>
-    <div id="term-input-row">
-      <div id="term-prompt">root@ghost:~$</div>
-      <input id="term-input" type="text" autocomplete="off" spellcheck="false" placeholder="type command... (help for tools list)">
+    <div id="obj-bar"><span class="obj-l">▸</span><span class="obj-t" id="obj-t">Type  help  to list tools</span></div>
+    <div id="term-out"></div>
+    <div id="term-in-row">
+      <div id="prompt">root@ghost:~$</div>
+      <input id="cmd" type="text" autocomplete="off" spellcheck="false" placeholder="type a command...">
     </div>
   </div>
 
 </div>
 
 <script>
-const SID = '{{ scenario_id }}';
-let currentNodeId = 'start';
-let nodeUnlocked = false;
-let cmdHistory = [];
+// ── DATA ──────────────────────────────────────────────────────────────
+const STORY = {{ story | tojson }};
+const STORY_ID = '{{ story_id }}';
+const ACCENT = STORY.meta.color || '#00ff41';
+document.documentElement.style.setProperty('--accent', ACCENT);
+
+// flatten all scenes across chapters for easy lookup
+const SCENE_MAP = {};
+const CH_MAP = {};
+STORY.chapters.forEach(ch => {
+  ch.scenes.forEach(sc => {
+    SCENE_MAP[sc.id] = sc;
+    CH_MAP[sc.id] = ch;
+  });
+});
+
+let state = { score: 0, stealth: 100, flags: [] };
+let currentSceneId = STORY.chapters[0].scenes[0].id;
+let sceneUnlocked = false;
+let history = [];
 let histIdx = -1;
-let state = { score: 0, stealth: 100, flags: [], stealthStatus: '&#128123; Ghost' };
 
-// ── TERMINAL ──────────────────────────────────
-const termOut = document.getElementById('term-output');
-const termInput = document.getElementById('term-input');
+// ── TERMINAL ──────────────────────────────────────────────────────────
+const termOut = document.getElementById('term-out');
+const cmdInput = document.getElementById('cmd');
 
-function tLog(text, type = 'out') {
+function tLog(text, type='out') {
+  if (!text) return;
   if (text === '__CLEAR__') { termOut.innerHTML = ''; return; }
-  const lines = text.split('\n');
-  lines.forEach(line => {
+  text.split('\n').forEach(line => {
     const el = document.createElement('div');
-    el.className = 'tline ' + type;
+    el.className = 'tl ' + type;
     el.textContent = line;
     termOut.appendChild(el);
   });
   termOut.scrollTop = termOut.scrollHeight;
 }
 
-termInput.addEventListener('keydown', async e => {
+cmdInput.addEventListener('keydown', async e => {
   if (e.key === 'Enter') {
-    const cmd = termInput.value.trim();
+    const cmd = cmdInput.value.trim();
     if (!cmd) return;
-    cmdHistory.unshift(cmd);
-    histIdx = -1;
-    termInput.value = '';
+    history.unshift(cmd); histIdx = -1;
+    cmdInput.value = '';
     tLog('$ ' + cmd, 'cmd');
-    await execCommand(cmd);
+    await runCmd(cmd);
   } else if (e.key === 'ArrowUp') {
-    histIdx = Math.min(histIdx + 1, cmdHistory.length - 1);
-    termInput.value = cmdHistory[histIdx] || '';
-    e.preventDefault();
+    histIdx = Math.min(histIdx+1, history.length-1);
+    cmdInput.value = history[histIdx] || ''; e.preventDefault();
   } else if (e.key === 'ArrowDown') {
-    histIdx = Math.max(histIdx - 1, -1);
-    termInput.value = histIdx >= 0 ? cmdHistory[histIdx] : '';
-    e.preventDefault();
+    histIdx = Math.max(histIdx-1, -1);
+    cmdInput.value = histIdx >= 0 ? history[histIdx] : ''; e.preventDefault();
   }
 });
 
-async function execCommand(cmd) {
+async function runCmd(cmd) {
+  const scene = SCENE_MAP[currentSceneId];
+  const ctx = (scene && scene.terminal_context) || {};
   try {
     const res = await fetch('/api/terminal', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ command: cmd, scenario_id: SID, node_id: currentNodeId })
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ cmd, context: ctx })
     });
     const data = await res.json();
     if (data.output) tLog(data.output, 'out');
-    if (data.unlocked && !nodeUnlocked) {
-      nodeUnlocked = true;
-      tLog('', 'out');
-      tLog(data.unlock_message || '✅ OBJECTIVE COMPLETE', 'success');
-      tLog('', 'out');
-      showUnlockBanner(data.unlock_message);
-      revealChoices();
+    // Check if this unlocks the current scene
+    if (scene && scene.type === 'hack' && !sceneUnlocked) {
+      const base = cmd.toLowerCase().split(' ')[0];
+      const req = scene.required_tool || '';
+      if (base === req || req === '') {
+        sceneUnlocked = true;
+        setTimeout(() => onSceneUnlocked(scene), 400);
+      }
     }
-  } catch (err) {
-    tLog('Connection error: ' + err.message, 'err');
+  } catch(err) {
+    tLog('error: ' + err.message, 'err');
   }
 }
 
-// ── STORY ─────────────────────────────────────
-async function loadNode(nodeId) {
-  currentNodeId = nodeId;
-  nodeUnlocked = false;
-  document.getElementById('story-extras').innerHTML = '';
-  try {
-    const res = await fetch(`/api/scenario/${SID}/node/${nodeId}`);
-    const data = await res.json();
-    if (data.status !== 'ok') { tLog('ERROR: ' + data.message, 'err'); return; }
-    renderNode(data.node);
-  } catch (err) {
-    tLog('Failed to load node: ' + err.message, 'err');
-  }
-}
+// ── SCENE RENDERING ───────────────────────────────────────────────────
+function loadScene(sceneId) {
+  currentSceneId = sceneId;
+  sceneUnlocked = false;
+  const scene = SCENE_MAP[sceneId];
+  const ch = CH_MAP[sceneId];
+  if (!scene) { tLog('scene not found: ' + sceneId, 'err'); return; }
 
-function renderNode(node) {
-  // Update headers
-  document.getElementById('nodePhase').textContent = (node.node_type || 'story').toUpperCase();
-  document.getElementById('nodeTitle').textContent = node.title || '';
+  // Update chapter header
+  document.getElementById('ch-num').textContent = (ch.title || '').toUpperCase();
+  document.getElementById('ch-title').textContent = ch.subtitle || '';
+  updateChapterProgress(ch, sceneId);
 
-  // Story text with typewriter
-  typeStory(node.story || '');
+  // Location bar
+  document.getElementById('scene-loc').textContent = scene.location || '';
 
-  // Terminal objective
-  const hasTask = node.terminal_task && node.node_type === 'terminal';
-  document.getElementById('obj-text').textContent = hasTask ? node.terminal_task : 'No active terminal task — choose your action.';
+  // Apply bg color accent
+  const acc = scene.accent || ACCENT;
+  document.documentElement.style.setProperty('--accent', acc);
 
-  if (hasTask && node.hint) {
-    tLog('');
-    tLog('[ NEW OBJECTIVE ]', 'warn');
-    tLog(node.terminal_task, 'success');
-    tLog('HINT: ' + node.hint, 'info');
-    tLog('');
-  }
+  // Body
+  const body = document.getElementById('scene-body');
+  body.innerHTML = '';
+  body.style.background = scene.bg || '#000';
 
-  // Simulate command output if node has a default command_output
-  if (node.command_output) {
-    const extras = document.getElementById('story-extras');
-    const box = document.createElement('div');
-    box.className = 'cmd-output';
-    box.textContent = node.command_output;
-    extras.appendChild(box);
+  const wrap = document.createElement('div');
+  wrap.className = 'fade-in';
+
+  if (scene.type === 'end') {
+    showEnd(scene); return;
+  } else if (scene.type === 'cinematic') {
+    renderCinematic(scene, wrap);
+  } else if (scene.type === 'hack') {
+    renderHack(scene, wrap);
   }
 
-  // Flag
-  if (node.flag) {
-    updateStateAPI(0, 0, node.flag);
-    const extras = document.getElementById('story-extras');
-    const banner = document.createElement('div');
-    banner.className = 'flag-banner';
-    banner.textContent = '&#127937; FLAG CAPTURED: ' + node.flag;
-    extras.appendChild(banner);
-    tLog('🚩 FLAG: ' + node.flag, 'success');
-  }
-
-  // Handle end states
-  if (node.outcome === 'complete') {
-    renderEndScreen(node, 'success');
-    return;
-  }
-  if (node.outcome === 'failed') {
-    renderEndScreen(node, 'failed');
-    return;
-  }
+  body.appendChild(wrap);
+  body.scrollTop = 0;
 
   // Choices
-  const lockedHint = document.getElementById('locked-hint');
-  const choicesList = document.getElementById('choices-list');
-  choicesList.innerHTML = '';
+  renderChoices(scene);
 
-  if (node.node_type === 'terminal' && node.terminal_task) {
-    // Locked until terminal objective done
-    nodeUnlocked = false;
-    lockedHint && (lockedHint.style.display = 'block');
-    if (lockedHint) { choicesList.appendChild(lockedHint); }
-    // Store choices for later reveal
-    choicesList.dataset.pending = JSON.stringify(node.choices || []);
+  // Terminal objective
+  if (scene.type === 'hack' && scene.terminal_task) {
+    document.getElementById('obj-t').textContent = scene.terminal_task;
+    tLog('', 'info');
+    tLog('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'info');
+    tLog('  NEW OBJECTIVE', 'warn');
+    tLog('  ' + scene.terminal_task, 'success');
+    if (scene.hint) tLog('  HINT: ' + scene.hint, 'info');
+    tLog('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'info');
+    tLog('', 'info');
   } else {
-    // Story node — show choices immediately
-    nodeUnlocked = true;
-    renderChoices(node.choices || []);
+    document.getElementById('obj-t').textContent = 'No active task — choose your action in the story panel.';
   }
 }
 
-function renderChoices(choices) {
-  const choicesList = document.getElementById('choices-list');
-  choicesList.innerHTML = '';
-  if (!choices.length) return;
-  choices.forEach((ch, i) => {
-    const btn = document.createElement('button');
-    btn.className = 'choice-btn';
-    btn.innerHTML = `<span class="choice-key">[${i + 1}]</span>${ch.text}`;
-    btn.onclick = () => selectChoice(ch);
-    choicesList.appendChild(btn);
+function renderCinematic(scene, wrap) {
+  const dialogue = scene.dialogue || [];
+  dialogue.forEach((line, i) => {
+    const block = document.createElement('div');
+    block.className = 'dialogue-block';
+    block.style.animationDelay = (i * 0.08) + 's';
+    if (line.speaker) {
+      const spEl = document.createElement('div');
+      const spLow = line.speaker.toLowerCase();
+      let cls = 'speaker';
+      if (spLow.startsWith('you')) cls += ' you';
+      else if (spLow.startsWith('system') || spLow.startsWith('beacon')) cls += ' system';
+      else if (spLow.startsWith('handler') || spLow.startsWith('ciso') || spLow.startsWith('board')) cls += ' handler';
+      spEl.className = cls;
+      spEl.textContent = line.speaker;
+      block.appendChild(spEl);
+      const spText = document.createElement('div');
+      spText.className = 'speech';
+      spText.textContent = line.text;
+      block.appendChild(spText);
+    } else {
+      const nar = document.createElement('div');
+      nar.className = 'narration';
+      nar.textContent = line.text;
+      block.appendChild(nar);
+    }
+    wrap.appendChild(block);
   });
 }
 
-function revealChoices() {
-  const choicesList = document.getElementById('choices-list');
+function renderHack(scene, wrap) {
+  if (scene.story_before) {
+    const p = document.createElement('div');
+    p.className = 'story-p';
+    p.textContent = scene.story_before;
+    wrap.appendChild(p);
+  }
+  // placeholder for story_after — shown after unlock
+  const afterDiv = document.createElement('div');
+  afterDiv.id = 'story-after-' + scene.id;
+  wrap.appendChild(afterDiv);
+}
+
+function onSceneUnlocked(scene) {
+  tLog('', 'info');
+  tLog('✔  OBJECTIVE COMPLETE', 'success');
+  tLog('', 'info');
+  // Show story_after
+  if (scene.story_after) {
+    const afterDiv = document.getElementById('story-after-' + scene.id);
+    if (afterDiv) {
+      const p = document.createElement('div');
+      p.className = 'story-p unlock-banner fade-in';
+      p.style.borderColor = 'var(--accent)';
+      p.style.color = '#ccc';
+      p.textContent = scene.story_after;
+      afterDiv.appendChild(p);
+      document.getElementById('scene-body').scrollTop = 99999;
+    }
+  }
+  revealChoices(scene);
+}
+
+// ── CHOICES ───────────────────────────────────────────────────────────
+function renderChoices(scene) {
+  const list = document.getElementById('choices-list');
+  list.innerHTML = '';
+  const locked = document.getElementById('c-locked');
+
+  if (scene.type === 'hack' && scene.terminal_task) {
+    // Locked until terminal done
+    if (locked) { locked.style.display = 'block'; list.appendChild(locked); }
+    list.dataset.pending = JSON.stringify(scene.choices || []);
+  } else {
+    // Cinematic — show immediately
+    buildChoiceBtns(scene.choices || [], list);
+  }
+}
+
+function revealChoices(scene) {
+  const list = document.getElementById('choices-list');
+  list.innerHTML = '';
   try {
-    const pending = JSON.parse(choicesList.dataset.pending || '[]');
-    renderChoices(pending);
+    const pending = JSON.parse(list.dataset.pending || '[]');
+    buildChoiceBtns(pending, list);
   } catch {}
 }
 
-function showUnlockBanner(msg) {
-  const extras = document.getElementById('story-extras');
-  const b = document.createElement('div');
-  b.className = 'unlock-banner';
-  b.textContent = msg || '✅ Objective complete — select your next move.';
-  extras.appendChild(b);
-  document.getElementById('story-scroll').scrollTop = 99999;
+function buildChoiceBtns(choices, container) {
+  choices.forEach((ch, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'c-btn';
+    btn.innerHTML = `<span class="c-key">[${i+1}]</span>${ch.text}`;
+    btn.onclick = () => chooseOption(ch);
+    container.appendChild(btn);
+  });
 }
 
-async function selectChoice(choice) {
-  tLog('');
-  tLog('> DECISION: ' + choice.text, 'warn');
-  const result = await updateStateAPI(choice.score || 0, choice.stealth || 0);
-  if (result && result.status === 'DETECTED') {
-    triggerDetected();
-    return;
-  }
-  await loadNode(choice.next);
+function chooseOption(ch) {
+  addScore(ch.score || 0);
+  tLog('', 'info');
+  tLog('▸ DECISION: ' + ch.text, 'warn');
+  tLog('', 'info');
+  if (ch.next === currentSceneId) { loadScene(ch.next); return; }
+  // Small scene transition delay
+  document.getElementById('scene-body').style.opacity = '0';
+  document.getElementById('scene-body').style.transition = 'opacity .3s';
+  setTimeout(() => {
+    document.getElementById('scene-body').style.opacity = '1';
+    loadScene(ch.next);
+  }, 300);
 }
 
-function renderEndScreen(node, type) {
-  const panel = document.getElementById('story-scroll');
-  panel.innerHTML = '';
-  const div = document.createElement('div');
-  div.className = 'end-screen ' + type;
-  const icon = type === 'success' ? '&#9989;' : '&#10060;';
-  div.innerHTML = `<h2>${icon} ${node.title}</h2><div class="end-debrief">${node.story || ''}</div>`;
-  const btn = document.createElement('button');
-  btn.className = 'end-btn';
-  btn.textContent = '[ RETURN TO HQ ]';
-  btn.onclick = () => window.location.href = '/';
-  div.appendChild(btn);
-  panel.appendChild(div);
-  document.getElementById('choices-panel').style.display = 'none';
-  tLog(type === 'success' ? '[ MISSION COMPLETE ]' : '[ MISSION FAILED ]', type === 'success' ? 'success' : 'err');
+// ── CHAPTER PROGRESS BAR ──────────────────────────────────────────────
+function updateChapterProgress(ch, currentId) {
+  const scenes = ch.scenes || [];
+  const idx = scenes.findIndex(s => s.id === currentId);
+  const pct = scenes.length > 1 ? (idx / (scenes.length - 1)) * 100 : 100;
+  document.getElementById('ch-fill').style.width = pct + '%';
 }
 
-function triggerDetected() {
-  document.getElementById('detected-overlay').style.display = 'block';
-  tLog('', 'err');
-  tLog('!!! INTRUSION DETECTED — YOU HAVE BEEN BURNED !!!', 'err');
-  tLog('Security team is converging on your location.', 'err');
-  document.getElementById('choices-list').innerHTML = `
-    <div style="color:var(--r);padding:10px 0;font-size:.85em">&#128680; DETECTED — Mission compromised.</div>
-    <button class="choice-btn" style="border-color:var(--r);color:var(--r)" onclick="window.location.href='/'">[ ABORT MISSION ]</button>`;
-}
-
-// ── HUD / STATE ───────────────────────────────
-function updateHUD() {
+// ── HUD ───────────────────────────────────────────────────────────────
+function addScore(n) {
+  state.score = Math.max(0, state.score + n);
   document.getElementById('s-score').textContent = state.score;
+}
+function updateStealth(n) {
+  state.stealth = Math.max(0, Math.min(100, state.stealth + n));
   document.getElementById('s-stealth').textContent = state.stealth + '%';
-  document.getElementById('s-flags').textContent = state.flags.length;
-  document.getElementById('s-status').innerHTML = state.stealthStatus;
   const fill = document.getElementById('s-fill');
   fill.style.width = state.stealth + '%';
   fill.style.background = state.stealth > 60 ? 'var(--g)' : state.stealth > 30 ? 'var(--y)' : 'var(--r)';
+  if (state.stealth <= 0) triggerDetected();
 }
 
-async function updateStateAPI(scoreDelta, stealthDelta, flag) {
-  const body = { score: scoreDelta, stealth: stealthDelta };
-  if (flag) body.flag = flag;
-  try {
-    const res = await fetch('/api/state/update', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
+// ── DETECTED ──────────────────────────────────────────────────────────
+function triggerDetected() {
+  document.getElementById('det-overlay').style.display = 'block';
+  tLog('', 'err');
+  tLog('!!! INTRUSION DETECTED !!!', 'err');
+  tLog('Security team is responding. Abort.', 'err');
+  document.getElementById('choices-list').innerHTML =
+    `<button class="c-btn" style="color:var(--r);border-color:var(--r)" onclick="window.location.href='/'">[ ABORT MISSION ]</button>`;
+}
+
+// ── END SCREEN ────────────────────────────────────────────────────────
+function showEnd(scene) {
+  const acc = scene.accent || ACCENT;
+  const screen = document.getElementById('end-screen');
+  screen.style.display = 'block';
+  let html = `<div class="end-inner">`;
+  html += `<div class="end-title" style="color:${acc}">${scene.title || 'MISSION COMPLETE'}</div>`;
+  html += `<div class="end-score">FINAL SCORE: ${state.score} pts &nbsp;|&nbsp; OPERATIVE: ${localStorage.getItem('wg_alias')||'Unknown'}</div>`;
+  (scene.debrief || []).forEach(section => {
+    html += `<div class="debrief-section">`;
+    html += `<div class="db-label">${section.label}</div>`;
+    (section.items || []).forEach(item => {
+      html += `<div class="db-item">${item}</div>`;
     });
-    const data = await res.json();
-    state.score = data.score;
-    state.stealth = data.stealth;
-    state.stealthStatus = data.stealth_status;
-    state.flags = data.flags;
-    updateHUD();
-    return data;
-  } catch { return null; }
+    html += `</div>`;
+  });
+  html += `<div class="end-btns">
+    <button class="end-btn" style="--accent:${acc}" onclick="window.location.href='/'">[ RETURN TO HQ ]</button>
+    <button class="end-btn sec" onclick="window.location.reload()">[ REPLAY ]</button>
+  </div></div>`;
+  screen.innerHTML = html;
+  tLog('', 'success');
+  tLog('█████████████████████████████████████', 'success');
+  tLog('  MISSION COMPLETE', 'success');
+  tLog('  SCORE: ' + state.score, 'success');
+  tLog('█████████████████████████████████████', 'success');
 }
 
-// ── TYPEWRITER ────────────────────────────────
-function typeStory(text) {
-  const el = document.getElementById('story-text');
-  el.textContent = '';
-  let i = 0;
-  const speed = text.length > 400 ? 0 : 8;
-  if (speed === 0) { el.textContent = text; return; }
-  const t = setInterval(() => {
-    el.textContent += text[i++];
-    if (i >= text.length) clearInterval(t);
-  }, speed);
-}
-
-// ── BOOT ─────────────────────────────────────
-async function init() {
+// ── BOOT ──────────────────────────────────────────────────────────────
+function boot() {
   tLog('WARGAMING TERMINAL v2.0', 'success');
-  tLog('Root Mafia | PM2003', 'info');
-  tLog('─'.repeat(40), 'info');
-  tLog('Type  help  to list available tools.', 'info');
-  tLog('─'.repeat(40), 'info');
-  tLog('');
-
-  try {
-    const res = await fetch(`/api/scenario/${SID}/start`);
-    const data = await res.json();
-    if (data.status !== 'ok') {
-      tLog('SCENARIO LOAD FAILED: ' + data.message, 'err');
-      return;
-    }
-    const meta = data.metadata;
-    document.getElementById('missionName').textContent = meta.title || SID;
-    tLog('MISSION: ' + meta.title, 'success');
-    tLog('DIFFICULTY: ' + meta.difficulty, 'info');
-    tLog('EST. TIME: ' + (meta.estimated_time || '?'), 'info');
-    tLog('');
-    renderNode(data.node);
-  } catch (err) {
-    tLog('Connection refused: ' + err.message, 'err');
-  }
+  tLog('ROOT MAFIA | PM2003', 'info');
+  tLog('─'.repeat(38), 'info');
+  tLog('Type  help  for available tools.', 'info');
+  tLog('─'.repeat(38), 'info');
+  tLog('', 'info');
+  // start first scene
+  loadScene(STORY.chapters[0].scenes[0].id);
 }
 
-// Focus terminal on click
-document.getElementById('main').addEventListener('click', () => termInput.focus());
-document.addEventListener('DOMContentLoaded', init);
+// click anywhere on main to focus terminal
+document.getElementById('main').addEventListener('click', () => cmdInput.focus());
+
+boot();
 </script>
 </body>
 </html>

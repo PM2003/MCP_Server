@@ -3,106 +3,119 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WarGaming — Cybersecurity Story Mode</title>
+  <title>WarGaming</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap');
     *{margin:0;padding:0;box-sizing:border-box}
-    body{background:#000;color:#00ff41;font-family:'Share Tech Mono',monospace;overflow-x:hidden}
-    #bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;opacity:.06}
-    .wrap{position:relative;z-index:1;max-width:1280px;margin:0 auto;padding:20px}
-    header{text-align:center;padding:50px 0 30px;border-bottom:1px solid #00ff4122;margin-bottom:40px}
-    .logo{font-family:'Orbitron',monospace;font-size:3.5em;font-weight:900;color:#00ff41;
-      text-shadow:0 0 30px #00ff41,0 0 60px #00ff4166;letter-spacing:10px;animation:flicker 5s infinite}
-    @keyframes flicker{0%,94%,100%{opacity:1}95%{opacity:.7}96%{opacity:1}98%{opacity:.5}}
-    .tagline{color:#555;font-size:.8em;letter-spacing:4px;margin-top:12px}
-    .modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.92);
-      z-index:200;display:flex;align-items:center;justify-content:center}
-    .modal{background:#080808;border:1px solid #00ff41;padding:50px 45px;min-width:420px;
-      box-shadow:0 0 40px #00ff4122;animation:fadeIn .4s ease}
-    @keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
-    .modal-logo{font-family:'Orbitron',monospace;font-size:1.4em;color:#00ff41;margin-bottom:8px}
-    .modal-sub{color:#333;font-size:.75em;letter-spacing:2px;margin-bottom:30px}
-    .t-input{background:#000;border:1px solid #00ff4166;color:#00ff41;font-family:'Share Tech Mono',monospace;
-      font-size:.95em;padding:13px 15px;width:100%;outline:none;margin-bottom:14px;transition:border-color .2s}
-    .t-input:focus{border-color:#00ff41;box-shadow:0 0 12px #00ff4122}
+    html,body{height:100%}
+    body{background:#000;color:#fff;font-family:'Share Tech Mono',monospace;overflow-x:hidden}
+    #bg{position:fixed;inset:0;z-index:0;opacity:.05}
+
+    .page{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column}
+
+    /* HERO */
+    .hero{text-align:center;padding:80px 20px 60px;border-bottom:1px solid #0f0f0f}
+    .hero-label{font-size:.65em;letter-spacing:6px;color:#333;margin-bottom:20px}
+    .hero-title{font-family:'Orbitron',monospace;font-size:clamp(2.5em,8vw,5.5em);font-weight:900;
+      background:linear-gradient(135deg,#00ff41,#00d4ff);-webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;background-clip:text;
+      text-shadow:none;letter-spacing:8px;line-height:1.1}
+    .hero-sub{color:#333;font-size:.8em;letter-spacing:4px;margin-top:15px}
+    .hero-desc{color:#444;font-size:.8em;max-width:520px;margin:20px auto 0;line-height:1.8;letter-spacing:.5px}
+
+    /* LOGIN */
+    .login-row{display:flex;gap:0;max-width:380px;margin:35px auto 0}
+    .t-input{flex:1;background:#050505;border:1px solid #1a1a1a;border-right:none;color:#00ff41;
+      font-family:'Share Tech Mono',monospace;font-size:.85em;padding:13px 16px;outline:none;transition:border-color .2s}
+    .t-input:focus{border-color:#00ff4166}
     .t-btn{background:transparent;border:1px solid #00ff41;color:#00ff41;font-family:'Share Tech Mono',monospace;
-      font-size:.9em;padding:13px;cursor:pointer;width:100%;letter-spacing:3px;transition:all .2s}
-    .t-btn:hover{background:#00ff4115;box-shadow:0 0 20px #00ff4133}
-    .sec-title{font-family:'Orbitron',monospace;font-size:.75em;color:#333;letter-spacing:5px;margin-bottom:25px}
-    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px;margin-bottom:80px}
-    .card{background:#050505;border:1px solid #111;padding:28px 25px;cursor:pointer;transition:all .3s;
-      position:relative;overflow:hidden}
-    .card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--c)}
-    .card::after{content:'';position:absolute;inset:0;background:var(--c);opacity:0;transition:opacity .3s}
-    .card:hover{border-color:var(--c);transform:translateY(-3px)}
-    .card:hover::after{opacity:.04}
-    .card-icon{font-size:1.8em;margin-bottom:12px}
-    .card-num{font-size:.65em;color:#333;letter-spacing:2px;margin-bottom:6px}
-    .card-title{font-family:'Orbitron',monospace;font-size:.9em;color:var(--c);margin-bottom:5px;position:relative;z-index:1}
-    .card-sub{font-size:.75em;color:#555;margin-bottom:16px;position:relative;z-index:1}
-    .diff{display:flex;gap:5px;margin-bottom:12px;position:relative;z-index:1}
-    .pip{width:22px;height:3px;background:#1a1a1a;transition:background .3s}
+      font-size:.8em;padding:13px 20px;cursor:pointer;letter-spacing:2px;transition:all .2s;white-space:nowrap}
+    .t-btn:hover{background:#00ff4115}
+    .player-tag{text-align:center;margin-top:12px;font-size:.7em;color:#333;letter-spacing:1px;display:none}
+
+    /* STORIES */
+    .section{padding:60px 40px;max-width:1200px;margin:0 auto;width:100%}
+    .sec-label{font-size:.65em;letter-spacing:5px;color:#222;margin-bottom:35px}
+    .stories{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:2px}
+
+    .story-card{position:relative;background:#050505;cursor:pointer;overflow:hidden;
+      transition:all .3s;border:1px solid #0a0a0a}
+    .story-card:hover{border-color:#1a1a1a;transform:scale(1.01)}
+    .card-cover{height:200px;position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:25px}
+    .card-icon{font-size:2.5em;margin-bottom:10px}
+    .card-genre{font-size:.6em;letter-spacing:3px;color:#ffffff66;margin-bottom:6px}
+    .card-title{font-family:'Orbitron',monospace;font-size:1.1em;font-weight:700;color:#fff;line-height:1.2}
+    .card-body{padding:20px 25px 25px;border-top:1px solid #0f0f0f}
+    .card-tagline{font-size:.78em;color:#555;line-height:1.7;margin-bottom:16px}
+    .card-meta{display:flex;justify-content:space-between;align-items:center}
+    .card-diff{display:flex;gap:4px}
+    .pip{width:18px;height:3px;background:#111}
     .pip.on{background:var(--c)}
-    .hud{position:fixed;bottom:0;left:0;width:100%;background:#050505;border-top:1px solid #0f0f0f;
-      padding:12px 25px;display:flex;gap:30px;z-index:10;font-size:.8em;color:#444;display:none}
-    .hud span{color:#00ff41}
-    footer{text-align:center;padding:20px 0 80px;color:#222;font-size:.7em;letter-spacing:2px}
-    .scanline{pointer-events:none;position:fixed;top:0;left:0;width:100%;height:100%;z-index:300;
-      background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px);}
+    .card-chapters{font-size:.65em;color:#333;letter-spacing:2px}
+    .card-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+      background:rgba(0,0,0,.7);opacity:0;transition:opacity .3s;font-family:'Orbitron',monospace;
+      font-size:.85em;letter-spacing:3px;color:var(--c)}
+    .story-card:hover .card-play{opacity:1}
+
+    /* SCANLINES */
+    .scanlines{pointer-events:none;position:fixed;inset:0;z-index:900;
+      background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.015) 2px,rgba(0,0,0,.015) 4px)}
+
+    footer{text-align:center;padding:40px;color:#1a1a1a;font-size:.65em;letter-spacing:3px;margin-top:auto}
   </style>
 </head>
 <body>
-<div class="scanline"></div>
+<div class="scanlines"></div>
 <canvas id="bg"></canvas>
+<div class="page">
 
-<div class="modal-overlay" id="loginModal">
-  <div class="modal">
-    <div class="modal-logo">&#9876; WARGAMING</div>
-    <div class="modal-sub">IDENTIFY YOURSELF, OPERATIVE</div>
-    <input class="t-input" id="alias" placeholder="Enter hacker alias..." maxlength="28" autocomplete="off">
-    <button class="t-btn" onclick="boot()">[ ENTER THE GRID ]</button>
-  </div>
-</div>
-
-<div class="wrap">
-  <header>
-    <div class="logo">WARGAMING</div>
-    <div class="tagline">CYBERSECURITY STORY MODE &nbsp;&#x2F;&#x2F;&nbsp; ROOT MAFIA</div>
-  </header>
-
-  <div class="sec-title">&#47;&#47; ACTIVE MISSIONS</div>
-  <div class="grid">
-    {% for s in scenarios %}
-    <div class="card" style="--c:{{s.color}}" onclick="go('{{s.id}}')">
-      <div class="card-icon">{{s.icon}}</div>
-      <div class="card-num">MISSION_{{ '%02d' | format(loop.index0) }}</div>
-      <div class="card-title">{{s.title}}</div>
-      <div class="card-sub">{{s.subtitle}}</div>
-      <div class="diff">
-        {% for i in range(5) %}
-        <div class="pip {% if i < s.difficulty %}on{% endif %}"></div>
-        {% endfor %}
-      </div>
+  <div class="hero">
+    <div class="hero-label">// CYBERSECURITY STORY MODE</div>
+    <div class="hero-title">WARGAMING</div>
+    <div class="hero-sub">ROOT MAFIA &nbsp;·&nbsp; PM2003</div>
+    <div class="hero-desc">Live through real cyberattacks. Scene by scene. Command by command. Every choice matters.</div>
+    <div class="login-row">
+      <input class="t-input" id="alias" placeholder="Enter operative alias..." maxlength="24" autocomplete="off">
+      <button class="t-btn" onclick="setAlias()">ENTER →</button>
     </div>
-    {% endfor %}
+    <div class="player-tag" id="playerTag">OPERATIVE: <span id="pName" style="color:#00ff41"></span></div>
   </div>
-  <footer>&#9888; EDUCATIONAL PURPOSES ONLY &bull; ALL SCENARIOS SIMULATED &bull; PM2003 &bull; ROOT MAFIA</footer>
-</div>
 
-<div class="hud" id="hud">
-  <div>&#128100; <span id="hAlias">-</span></div>
-  <div>&#11088; SCORE: <span id="hScore">0</span></div>
-  <div>&#128373; STEALTH: <span id="hStealth">100%</span></div>
-  <div>&#128169; FLAGS: <span id="hFlags">0</span></div>
+  <div class="section">
+    <div class="sec-label">// AVAILABLE OPERATIONS</div>
+    <div class="stories">
+      {% for s in stories %}
+      <div class="story-card" style="--c:{{s.color}}" onclick="launch('{{s.id}}')">
+        <div class="card-cover" style="background:{{s.cover_bg}}">
+          <div class="card-icon">{{s.icon}}</div>
+          <div class="card-genre">{{s.genre}}</div>
+          <div class="card-title">{{s.title}}</div>
+        </div>
+        <div class="card-body">
+          <div class="card-tagline">{{s.tagline}}</div>
+          <div class="card-meta">
+            <div class="card-diff">
+              {% for i in range(5) %}<div class="pip {% if i < s.difficulty %}on{% endif %}"></div>{% endfor %}
+            </div>
+            <div class="card-chapters">{{s.chapters}} CHAPTERS</div>
+          </div>
+        </div>
+        <div class="card-play">[ PLAY ]</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <footer>⚠ EDUCATIONAL PURPOSES ONLY &nbsp;·&nbsp; ALL SCENARIOS SIMULATED &nbsp;·&nbsp; PM2003</footer>
 </div>
 
 <script>
 const c=document.getElementById('bg'),x=c.getContext('2d');
-c.width=window.innerWidth;c.height=window.innerHeight;
+c.width=innerWidth;c.height=innerHeight;
 const cols=Math.floor(c.width/18),drops=Array(cols).fill(1);
 function rain(){
   x.fillStyle='rgba(0,0,0,.05)';x.fillRect(0,0,c.width,c.height);
-  x.fillStyle='#00ff41';x.font='14px monospace';
+  x.fillStyle='#00ff41';x.font='13px monospace';
   drops.forEach((y,i)=>{
     x.fillText(String.fromCharCode(0x30A0+Math.random()*96),i*18,y*18);
     if(y*18>c.height&&Math.random()>.975)drops[i]=0;
@@ -111,16 +124,26 @@ function rain(){
 }
 setInterval(rain,50);
 
-async function boot(){
-  const name=document.getElementById('alias').value.trim();
-  if(!name)return;
-  await fetch('/api/init',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({player_name:name})});
-  document.getElementById('loginModal').style.display='none';
-  const h=document.getElementById('hud');h.style.display='flex';
-  document.getElementById('hAlias').textContent=name;
+let playerName=localStorage.getItem('wg_alias')||'';
+if(playerName){showPlayer(playerName);}
+
+function setAlias(){
+  const v=document.getElementById('alias').value.trim();
+  if(!v)return;
+  playerName=v;
+  localStorage.setItem('wg_alias',v);
+  showPlayer(v);
 }
-function go(id){window.location.href='/game/'+id;}
-document.getElementById('alias').addEventListener('keypress',e=>{if(e.key==='Enter')boot();});
+function showPlayer(name){
+  document.getElementById('alias').value=name;
+  document.getElementById('pName').textContent=name;
+  document.getElementById('playerTag').style.display='block';
+}
+function launch(id){
+  if(!playerName){alert('Enter your operative alias first!');return;}
+  window.location.href='/play/'+id;
+}
+document.getElementById('alias').addEventListener('keypress',e=>{if(e.key==='Enter')setAlias();});
 </script>
 </body>
 </html>
