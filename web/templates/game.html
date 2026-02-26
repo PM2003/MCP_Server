@@ -3,518 +3,508 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>WarGaming — {{ story.meta.title }}</title>
+  <title>{{ story.meta.title }} — WarGaming</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700&display=swap');
     *{margin:0;padding:0;box-sizing:border-box}
-    :root{--g:#00ff41;--b:#00d4ff;--r:#ff0040;--y:#ffd700;--p:#9b59b6}
-    html,body{height:100%;overflow:hidden}
-    body{background:#000;color:#ccc;font-family:'Share Tech Mono',monospace;display:flex;flex-direction:column}
+    :root{
+      --acc: {{ story.meta.color }};
+      --g:#00ff41;--r:#ff0040;--y:#ffd700;--b:#00d4ff;
+    }
+    html,body{height:100%;overflow:hidden;background:#000;color:#ccc;font-family:'Share Tech Mono',monospace}
 
-    /* ── TOP NAV ── */
-    #nav{display:flex;align-items:center;justify-content:space-between;padding:0 20px;
-      height:44px;background:#050505;border-bottom:1px solid #0f0f0f;flex-shrink:0;gap:15px}
-    .nav-back{background:transparent;border:none;color:#333;font-family:'Share Tech Mono',monospace;
-      font-size:.7em;cursor:pointer;letter-spacing:2px;padding:6px 10px;transition:color .2s}
-    .nav-back:hover{color:#ff004088}
-    .nav-title{font-family:'Orbitron',monospace;font-size:.7em;color:var(--accent,#00ff41);letter-spacing:3px}
-    .nav-stats{display:flex;gap:18px;font-size:.68em;color:#333}
-    .ns span{color:var(--g)}
-    .stealth-mini{display:inline-block;width:50px;height:2px;background:#111;vertical-align:middle;margin-left:5px}
-    .stealth-mini-fill{height:100%;background:var(--g);transition:width .4s,background .4s}
+    /* ── TOPBAR ── */
+    #top{height:42px;background:#030303;border-bottom:1px solid #0a0a0a;
+      display:flex;align-items:center;padding:0 18px;gap:18px;flex-shrink:0}
+    .top-back{background:none;border:none;color:#222;font-family:'Share Tech Mono',monospace;
+      font-size:.68em;cursor:pointer;letter-spacing:2px;transition:color .2s;padding:4px 0}
+    .top-back:hover{color:var(--r)}
+    .top-title{font-family:'Orbitron',monospace;font-size:.68em;color:var(--acc);letter-spacing:3px;flex:1;text-align:center}
+    .top-score{font-size:.65em;color:#222;letter-spacing:1px}
+    .top-score span{color:var(--g)}
 
-    /* ── CHAPTER HEADER ── */
-    #ch-header{padding:10px 25px;background:#030303;border-bottom:1px solid #080808;
-      display:flex;align-items:center;gap:15px;flex-shrink:0}
-    .ch-num{font-family:'Orbitron',monospace;font-size:.6em;color:#222;letter-spacing:3px}
-    .ch-title{font-family:'Orbitron',monospace;font-size:.78em;color:var(--accent,#00ff41)}
-    .ch-progress{flex:1;height:2px;background:#0f0f0f;margin-left:20px}
-    .ch-fill{height:100%;background:var(--accent,#00ff41);transition:width .6s ease}
+    /* ── CHAPTER BAR ── */
+    #chbar{height:34px;background:#020202;border-bottom:1px solid #080808;
+      display:flex;align-items:center;padding:0 18px;gap:14px;flex-shrink:0}
+    .ch-lbl{font-size:.6em;letter-spacing:4px;color:#1a1a1a}
+    .ch-name{font-family:'Orbitron',monospace;font-size:.65em;color:var(--acc)}
+    .ch-prog{flex:1;height:1px;background:#0d0d0d}
+    .ch-prog-fill{height:100%;background:var(--acc);width:0;transition:width .8s ease}
 
     /* ── MAIN LAYOUT ── */
-    #main{flex:1;display:flex;overflow:hidden}
+    #main{display:flex;flex:1;overflow:hidden;height:calc(100vh - 76px)}
 
-    /* ── SCENE PANEL ── */
-    #scene-panel{flex:1;display:flex;flex-direction:column;overflow:hidden;border-right:1px solid #0a0a0a;min-width:0}
+    /* ── STORY PANEL (left 55%) ── */
+    #story{width:55%;display:flex;flex-direction:column;border-right:1px solid #080808;overflow:hidden}
+    #loc-bar{padding:7px 20px;background:#020202;border-bottom:1px solid #080808;
+      font-size:.6em;color:#2a2a2a;letter-spacing:1px;flex-shrink:0}
+    #scene-scroll{flex:1;overflow-y:auto;padding:28px 28px 10px;scrollbar-width:thin;scrollbar-color:#0d0d0d transparent}
 
-    /* scene top: location bar */
-    #scene-loc{padding:8px 22px;background:#050505;border-bottom:1px solid #080808;
-      font-size:.65em;color:#444;letter-spacing:1px;flex-shrink:0}
+    /* panels */
+    .panel{margin-bottom:22px;opacity:0;animation:panelIn .4s ease forwards}
+    @keyframes panelIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-    /* scene body: scrollable */
-    #scene-body{flex:1;overflow-y:auto;padding:30px 30px 10px;scrollbar-width:thin;scrollbar-color:#111 transparent}
+    .narration{color:#555;font-size:.83em;line-height:2;font-style:italic}
+    .speaker-row{margin-bottom:5px}
+    .spk{font-size:.58em;letter-spacing:4px;text-transform:uppercase}
+    .spk.you,.spk.self{color:var(--acc)}
+    .spk.handler,.spk.board,.spk.ciso{color:var(--y)}
+    .spk.system,.spk.beacon{color:var(--r)}
+    .spk.default{color:#444}
+    .speech{color:#999;font-size:.85em;line-height:1.9}
+    .speech-quote::before{content:'"';color:#222}
+    .speech-quote::after{content:'"';color:#222}
 
-    /* cinematic dialogue */
-    .dialogue-block{margin-bottom:28px}
-    .speaker{font-size:.65em;letter-spacing:3px;color:#555;margin-bottom:6px;text-transform:uppercase}
-    .speaker.you{color:var(--accent,#00ff41)}
-    .speaker.system{color:var(--r)}
-    .speaker.handler{color:var(--y)}
-    .speaker.beacon{color:var(--r)}
-    .speech{color:#bbb;line-height:1.9;font-size:.88em}
-    .narration{color:#666;line-height:1.9;font-size:.85em;font-style:italic}
-
-    /* hack scene story text */
-    .story-p{color:#888;line-height:1.9;font-size:.85em;margin-bottom:20px;border-left:2px solid #111;padding-left:15px}
+    .after-block{border-left:2px solid var(--acc);padding-left:14px;margin-top:10px}
+    .after-block .narration{color:#444}
+    .after-block .speech{color:#666}
 
     /* choices */
-    #choices{padding:18px 22px;border-top:1px solid #080808;background:#030303;flex-shrink:0}
-    .choices-label{font-size:.58em;letter-spacing:4px;color:#222;margin-bottom:10px}
-    .c-btn{display:block;width:100%;background:transparent;border:1px solid #0f0f0f;color:#555;
-      font-family:'Share Tech Mono',monospace;font-size:.8em;padding:11px 16px;
-      text-align:left;cursor:pointer;transition:all .2s;margin-bottom:6px;letter-spacing:.5px}
-    .c-btn:hover{border-color:var(--accent,#00ff41);color:var(--accent,#00ff41);background:#ffffff04;padding-left:22px}
-    .c-key{color:var(--accent,#00ff41);margin-right:10px}
-    .c-locked{font-size:.72em;color:#222;padding:8px 2px;letter-spacing:1px}
+    #choices-area{padding:16px 20px;border-top:1px solid #080808;background:#020202;flex-shrink:0}
+    .c-label{font-size:.55em;letter-spacing:5px;color:#141414;margin-bottom:10px}
+    .c-btn{
+      display:block;width:100%;background:transparent;
+      border:1px solid #0d0d0d;color:#3a3a3a;
+      font-family:'Share Tech Mono',monospace;font-size:.78em;
+      padding:11px 16px;text-align:left;cursor:pointer;
+      transition:all .18s;margin-bottom:6px;letter-spacing:.5px;
+      opacity:0;animation:panelIn .3s ease forwards;
+    }
+    .c-btn:hover{border-color:var(--acc);color:var(--acc);background:rgba(255,255,255,.02);padding-left:22px}
+    .c-num{color:var(--acc);margin-right:10px}
+    .c-wait{font-size:.65em;color:#141414;letter-spacing:2px;padding:6px 0}
 
-    /* hack unlock banner */
-    .unlock-banner{border:1px solid var(--b);background:#001a22;padding:12px 16px;
-      font-size:.78em;color:var(--b);margin-top:14px;animation:pulse-b .6s ease}
-    @keyframes pulse-b{0%{box-shadow:0 0 0}50%{box-shadow:0 0 14px var(--b)}100%{box-shadow:0 0 0}}
-
-    /* ── TERMINAL PANEL ── */
-    #term-panel{width:42%;display:flex;flex-direction:column;background:#000;flex-shrink:0}
-
-    #term-nav{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;
-      background:#030303;border-bottom:1px solid #080808;flex-shrink:0}
-    .term-label{font-family:'Orbitron',monospace;font-size:.58em;color:#222;letter-spacing:3px}
-    .term-dot{width:6px;height:6px;border-radius:50%;background:#00ff41;animation:blink 1.5s infinite}
-    @keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
-
-    #obj-bar{padding:8px 14px;background:#050505;border-bottom:1px solid #080808;flex-shrink:0;
-      font-size:.68em;min-height:30px}
-    .obj-l{color:#222;margin-right:6px}
-    .obj-t{color:var(--y)}
-
-    #term-out{flex:1;overflow-y:auto;padding:10px 14px;scrollbar-width:thin;scrollbar-color:#0f0f0f transparent}
-    .tl{font-size:.75em;margin-bottom:1px;white-space:pre-wrap;word-break:break-all;
-      animation:fi .1s ease forwards;opacity:0;line-height:1.5}
-    @keyframes fi{to{opacity:1}}
-    .tl.cmd{color:#fff;margin-top:4px;margin-bottom:4px}
+    /* ── TERMINAL PANEL (right 45%) ── */
+    #term{width:45%;display:flex;flex-direction:column;background:#000;overflow:hidden}
+    #term-top{padding:9px 14px;background:#020202;border-bottom:1px solid #080808;
+      display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+    .term-lbl{font-family:'Orbitron',monospace;font-size:.55em;color:#141414;letter-spacing:4px}
+    .term-dot{width:6px;height:6px;border-radius:50%;background:var(--acc);animation:td 1.4s infinite}
+    @keyframes td{0%,100%{opacity:1}50%{opacity:.15}}
+    #term-obj{padding:7px 14px;background:#020202;border-bottom:1px solid #080808;
+      font-size:.65em;min-height:28px;flex-shrink:0}
+    .t-obj-label{color:#141414;margin-right:6px}
+    .t-obj-text{color:var(--y)}
+    #term-out{flex:1;overflow-y:auto;padding:10px 14px;scrollbar-width:thin;scrollbar-color:#0d0d0d transparent}
+    .tl{font-size:.74em;line-height:1.55;white-space:pre-wrap;word-break:break-all;
+      opacity:0;animation:panelIn .1s ease forwards}
+    .tl.cmd{color:#ffffff;margin:5px 0 2px;font-size:.76em}
+    .tl.cmd::before{content:'$ ';color:var(--acc)}
     .tl.out{color:var(--g)}
-    .tl.info{color:#333}
-    .tl.err{color:var(--r)}
+    .tl.info{color:#1e1e1e}
     .tl.success{color:var(--b)}
+    .tl.err{color:var(--r)}
     .tl.warn{color:var(--y)}
 
-    #term-in-row{display:flex;align-items:center;padding:9px 14px;
-      border-top:1px solid #0a0a0a;background:#030303;flex-shrink:0}
-    #prompt{color:var(--g);font-size:.8em;white-space:nowrap;margin-right:7px}
-    #cmd{flex:1;background:transparent;border:none;color:var(--g);
-      font-family:'Share Tech Mono',monospace;font-size:.8em;outline:none;caret-color:var(--g)}
-    #cmd::placeholder{color:#111}
+    #term-in-row{display:flex;align-items:center;padding:8px 14px;
+      border-top:1px solid #080808;background:#020202;flex-shrink:0}
+    #prompt{color:var(--acc);font-size:.76em;white-space:nowrap;margin-right:7px}
+    #cmdinput{flex:1;background:transparent;border:none;color:var(--g);
+      font-family:'Share Tech Mono',monospace;font-size:.76em;outline:none;caret-color:var(--g)}
+    #cmdinput::placeholder{color:#0d0d0d}
 
     /* ── END SCREEN ── */
-    #end-screen{display:none;position:fixed;inset:0;z-index:800;overflow-y:auto;
-      background:#000;padding:60px 40px}
-    .end-inner{max-width:800px;margin:0 auto}
-    .end-title{font-family:'Orbitron',monospace;font-size:1.5em;color:var(--accent,#00ff41);
-      margin-bottom:8px;line-height:1.3}
-    .end-score{font-size:.8em;color:#444;letter-spacing:2px;margin-bottom:40px}
-    .debrief-section{margin-bottom:30px}
-    .db-label{font-size:.62em;letter-spacing:4px;color:#333;margin-bottom:14px;padding-bottom:6px;
-      border-bottom:1px solid #0f0f0f}
-    .db-item{font-size:.8em;color:#666;padding:7px 0;border-bottom:1px solid #080808;line-height:1.6}
-    .db-item::before{content:'▸  ';color:var(--accent,#00ff41)}
-    .end-btns{display:flex;gap:12px;margin-top:40px}
-    .end-btn{background:transparent;border:1px solid var(--accent,#00ff41);color:var(--accent,#00ff41);
-      font-family:'Share Tech Mono',monospace;font-size:.8em;padding:13px 30px;
-      cursor:pointer;letter-spacing:2px;transition:all .2s}
-    .end-btn:hover{background:var(--accent,#00ff41);color:#000}
-    .end-btn.sec{border-color:#222;color:#333}
-    .end-btn.sec:hover{border-color:#444;color:#555;background:transparent}
-
-    /* SCENE TRANSITIONS */
-    .fade-in{animation:fadeIn .5s ease forwards}
-    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-
-    /* DETECTED */
-    #det-overlay{display:none;position:fixed;inset:0;z-index:700;border:3px solid var(--r);
-      animation:det-pulse 1s infinite alternate;pointer-events:none}
-    @keyframes det-pulse{from{box-shadow:inset 0 0 30px #ff004022}to{box-shadow:inset 0 0 80px #ff004044}}
+    #end-screen{display:none;position:fixed;inset:0;z-index:900;background:#000;
+      overflow-y:auto;padding:60px 30px}
+    .end-inner{max-width:740px;margin:0 auto}
+    .end-title{font-family:'Orbitron',monospace;font-size:1.4em;color:var(--acc);
+      margin-bottom:6px;line-height:1.3}
+    .end-score{font-size:.68em;color:#222;letter-spacing:3px;margin-bottom:50px}
+    .db-section{margin-bottom:32px}
+    .db-sec-lbl{font-size:.58em;letter-spacing:5px;padding-bottom:8px;
+      border-bottom:1px solid #0a0a0a;margin-bottom:14px}
+    .db-item{font-size:.78em;color:#3a3a3a;padding:7px 0;
+      border-bottom:1px solid #070707;line-height:1.7}
+    .db-item::before{content:'▸  ';color:var(--acc)}
+    .end-actions{display:flex;gap:10px;margin-top:50px}
+    .end-btn{background:transparent;border:1px solid var(--acc);color:var(--acc);
+      font-family:'Share Tech Mono',monospace;font-size:.75em;
+      padding:12px 28px;cursor:pointer;letter-spacing:3px;transition:all .2s}
+    .end-btn:hover{background:var(--acc);color:#000}
+    .end-btn.muted{border-color:#141414;color:#222}
+    .end-btn.muted:hover{border-color:#333;color:#444;background:transparent}
 
     ::-webkit-scrollbar{width:3px}
-    ::-webkit-scrollbar-thumb{background:#0f0f0f}
+    ::-webkit-scrollbar-thumb{background:#0d0d0d}
   </style>
 </head>
 <body>
-<div id="det-overlay"></div>
-<div id="end-screen"></div>
 
-<!-- NAV -->
-<div id="nav">
-  <button class="nav-back" onclick="if(confirm('Abort mission?'))window.location.href='/'">← ABORT</button>
-  <div class="nav-title" id="nav-title">{{ story.meta.title | upper }}</div>
-  <div class="nav-stats">
-    <div class="ns">SCORE <span id="s-score">0</span></div>
-    <div class="ns">STEALTH <span id="s-stealth">100%</span>
-      <span class="stealth-mini"><span class="stealth-mini-fill" id="s-fill"></span></span>
-    </div>
-    <div class="ns">FLAGS <span id="s-flags">0</span></div>
-  </div>
+<!-- TOP BAR -->
+<div id="top">
+  <button class="top-back" onclick="goBack()">← ABORT</button>
+  <div class="top-title">{{ story.meta.title | upper }}</div>
+  <div class="top-score">SCORE&nbsp;<span id="scoreVal">0</span></div>
 </div>
 
-<!-- CHAPTER HEADER -->
-<div id="ch-header">
-  <div class="ch-num" id="ch-num">CHAPTER 1</div>
-  <div class="ch-title" id="ch-title">Loading...</div>
-  <div class="ch-progress"><div class="ch-fill" id="ch-fill" style="width:0%"></div></div>
+<!-- CHAPTER BAR -->
+<div id="chbar">
+  <div class="ch-lbl" id="chNum">CHAPTER 1</div>
+  <div class="ch-name" id="chName">Loading...</div>
+  <div class="ch-prog"><div class="ch-prog-fill" id="chFill"></div></div>
 </div>
 
 <!-- MAIN -->
 <div id="main">
 
-  <!-- SCENE PANEL -->
-  <div id="scene-panel">
-    <div id="scene-loc">📍 Initialising...</div>
-    <div id="scene-body"></div>
-    <div id="choices">
-      <div class="choices-label">// WHAT DO YOU DO?</div>
-      <div id="choices-list"><div class="c-locked" id="c-locked">▸ Complete the terminal objective to continue...</div></div>
+  <!-- STORY PANEL -->
+  <div id="story">
+    <div id="loc-bar">📍 Initialising...</div>
+    <div id="scene-scroll"></div>
+    <div id="choices-area">
+      <div class="c-label">// WHAT DO YOU DO?</div>
+      <div id="choices-list"><div class="c-wait" id="cwait">▸ Stand by...</div></div>
     </div>
   </div>
 
   <!-- TERMINAL PANEL -->
-  <div id="term-panel">
-    <div id="term-nav">
-      <div class="term-label">// TERMINAL</div>
+  <div id="term">
+    <div id="term-top">
+      <div class="term-lbl">// TERMINAL</div>
       <div class="term-dot"></div>
     </div>
-    <div id="obj-bar"><span class="obj-l">▸</span><span class="obj-t" id="obj-t">Type  help  to list tools</span></div>
-    <div id="term-out"></div>
+    <div id="term-obj">
+      <span class="t-obj-label">▸</span>
+      <span class="t-obj-text" id="objText">Type  help  for available tools</span>
+    </div>
+    <div id="term-out" id="termOut"></div>
     <div id="term-in-row">
-      <div id="prompt">root@ghost:~$</div>
-      <input id="cmd" type="text" autocomplete="off" spellcheck="false" placeholder="type a command...">
+      <div id="prompt">root@ghost:~$&nbsp;</div>
+      <input id="cmdinput" type="text" autocomplete="off" spellcheck="false" placeholder="type freely...">
     </div>
   </div>
 
 </div>
 
+<!-- END SCREEN -->
+<div id="end-screen"></div>
+
 <script>
-// ── DATA ──────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+//  DATA
+// ─────────────────────────────────────────────────────────────────────────────
 const STORY = {{ story | tojson }};
-const STORY_ID = '{{ story_id }}';
-const ACCENT = STORY.meta.color || '#00ff41';
-document.documentElement.style.setProperty('--accent', ACCENT);
+const ALIAS = localStorage.getItem('wg_alias') || 'Operative';
 
-// flatten all scenes across chapters for easy lookup
-const SCENE_MAP = {};
-const CH_MAP = {};
-STORY.chapters.forEach(ch => {
-  ch.scenes.forEach(sc => {
-    SCENE_MAP[sc.id] = sc;
-    CH_MAP[sc.id] = ch;
-  });
-});
+// Flat map: sceneId → scene, sceneId → chapter
+const SCENES = {};
+const SCENE_CH = {};
+STORY.chapters.forEach(ch => ch.scenes.forEach(sc => {
+  SCENES[sc.id] = sc;
+  SCENE_CH[sc.id] = ch;
+}));
 
-let state = { score: 0, stealth: 100, flags: [] };
-let currentSceneId = STORY.chapters[0].scenes[0].id;
-let sceneUnlocked = false;
-let history = [];
-let histIdx = -1;
+let score = 0;
+let cmdHistory = [], histIdx = -1;
+let playingAuto = false;  // true while auto-terminal is running
 
-// ── TERMINAL ──────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+//  TERMINAL HELPERS
+// ─────────────────────────────────────────────────────────────────────────────
 const termOut = document.getElementById('term-out');
-const cmdInput = document.getElementById('cmd');
+const cmdInput = document.getElementById('cmdinput');
 
-function tLog(text, type='out') {
-  if (!text) return;
-  if (text === '__CLEAR__') { termOut.innerHTML = ''; return; }
-  text.split('\n').forEach(line => {
+function tLog(text, cls = 'out') {
+  if (!text && text !== '') return;
+  const lines = String(text).split('\n');
+  lines.forEach(line => {
     const el = document.createElement('div');
-    el.className = 'tl ' + type;
+    el.className = 'tl ' + cls;
     el.textContent = line;
     termOut.appendChild(el);
   });
   termOut.scrollTop = termOut.scrollHeight;
 }
 
+// Type a command letter by letter, then show output
+async function autoType(cmd, output, preDelay = 0) {
+  await sleep(preDelay);
+  // Type command
+  const el = document.createElement('div');
+  el.className = 'tl cmd';
+  el.textContent = '';
+  termOut.appendChild(el);
+  for (let ch of cmd) {
+    el.textContent += ch;
+    termOut.scrollTop = termOut.scrollHeight;
+    await sleep(28 + Math.random() * 22);
+  }
+  await sleep(180);
+  // Show output line by line
+  if (output) {
+    const lines = output.split('\n');
+    for (let line of lines) {
+      const ol = document.createElement('div');
+      ol.className = 'tl out';
+      ol.textContent = line;
+      termOut.appendChild(ol);
+      termOut.scrollTop = termOut.scrollHeight;
+      await sleep(30);
+    }
+  }
+  await sleep(120);
+}
+
+// Run all auto commands in a scene sequentially
+async function runAutoTerminal(scene) {
+  if (!scene.terminal || scene.terminal.length === 0) return;
+  playingAuto = true;
+  tLog('');
+  for (let item of scene.terminal) {
+    await autoType(item.cmd, item.output, item.delay || 300);
+  }
+  tLog('');
+  playingAuto = false;
+}
+
+// Manual user commands
 cmdInput.addEventListener('keydown', async e => {
   if (e.key === 'Enter') {
-    const cmd = cmdInput.value.trim();
-    if (!cmd) return;
-    history.unshift(cmd); histIdx = -1;
+    const raw = cmdInput.value.trim();
+    if (!raw) return;
+    cmdHistory.unshift(raw); histIdx = -1;
     cmdInput.value = '';
-    tLog('$ ' + cmd, 'cmd');
-    await runCmd(cmd);
+    await handleManualCmd(raw);
   } else if (e.key === 'ArrowUp') {
-    histIdx = Math.min(histIdx+1, history.length-1);
-    cmdInput.value = history[histIdx] || ''; e.preventDefault();
+    histIdx = Math.min(histIdx + 1, cmdHistory.length - 1);
+    cmdInput.value = cmdHistory[histIdx] || ''; e.preventDefault();
   } else if (e.key === 'ArrowDown') {
-    histIdx = Math.max(histIdx-1, -1);
-    cmdInput.value = histIdx >= 0 ? history[histIdx] : ''; e.preventDefault();
+    histIdx = Math.max(histIdx - 1, -1);
+    cmdInput.value = histIdx >= 0 ? cmdHistory[histIdx] : ''; e.preventDefault();
   }
 });
 
-async function runCmd(cmd) {
-  const scene = SCENE_MAP[currentSceneId];
-  const ctx = (scene && scene.terminal_context) || {};
+async function handleManualCmd(cmd) {
+  tLog(cmd, 'cmd');
+  const base = cmd.toLowerCase().split(' ')[0];
   try {
     const res = await fetch('/api/terminal', {
-      method: 'POST',
-      headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ cmd, context: ctx })
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ cmd, context: getCurrentContext() })
     });
     const data = await res.json();
     if (data.output) tLog(data.output, 'out');
-    // Check if this unlocks the current scene
-    if (scene && scene.type === 'hack' && !sceneUnlocked) {
-      const base = cmd.toLowerCase().split(' ')[0];
-      const req = scene.required_tool || '';
-      if (base === req || req === '') {
-        sceneUnlocked = true;
-        setTimeout(() => onSceneUnlocked(scene), 400);
-      }
-    }
   } catch(err) {
-    tLog('error: ' + err.message, 'err');
+    tLog('connection error: ' + err.message, 'err');
   }
 }
 
-// ── SCENE RENDERING ───────────────────────────────────────────────────
-function loadScene(sceneId) {
-  currentSceneId = sceneId;
-  sceneUnlocked = false;
-  const scene = SCENE_MAP[sceneId];
-  const ch = CH_MAP[sceneId];
-  if (!scene) { tLog('scene not found: ' + sceneId, 'err'); return; }
+function getCurrentContext() {
+  const scene = SCENES[currentSceneId];
+  return scene && scene.terminal_context ? scene.terminal_context : {};
+}
 
-  // Update chapter header
-  document.getElementById('ch-num').textContent = (ch.title || '').toUpperCase();
-  document.getElementById('ch-title').textContent = ch.subtitle || '';
-  updateChapterProgress(ch, sceneId);
+// ─────────────────────────────────────────────────────────────────────────────
+//  SCENE RENDERING
+// ─────────────────────────────────────────────────────────────────────────────
+let currentSceneId = null;
 
-  // Location bar
-  document.getElementById('scene-loc').textContent = scene.location || '';
+async function loadScene(id) {
+  currentSceneId = id;
+  const scene = SCENES[id];
+  const ch = SCENE_CH[id];
+  if (!scene) { tLog('scene not found: ' + id, 'err'); return; }
 
-  // Apply bg color accent
-  const acc = scene.accent || ACCENT;
-  document.documentElement.style.setProperty('--accent', acc);
+  // Handle end
+  if (id === '__end__') { showEnd(); return; }
 
-  // Body
-  const body = document.getElementById('scene-body');
-  body.innerHTML = '';
-  body.style.background = scene.bg || '#000';
+  // Chapter bar
+  document.getElementById('chNum').textContent = (ch.title || '').toUpperCase();
+  document.getElementById('chName').textContent = ch.subtitle || '';
+  setChProgress(ch, id);
 
-  const wrap = document.createElement('div');
-  wrap.className = 'fade-in';
+  // Location
+  document.getElementById('loc-bar').textContent = scene.location || '';
 
-  if (scene.type === 'end') {
-    showEnd(scene); return;
-  } else if (scene.type === 'cinematic') {
-    renderCinematic(scene, wrap);
-  } else if (scene.type === 'hack') {
-    renderHack(scene, wrap);
-  }
-
-  body.appendChild(wrap);
-  body.scrollTop = 0;
-
-  // Choices
-  renderChoices(scene);
+  // Scene scroll: fade out current, then rebuild
+  const scroll = document.getElementById('scene-scroll');
+  scroll.style.opacity = '0';
+  scroll.style.transition = 'opacity .25s';
+  await sleep(250);
+  scroll.innerHTML = '';
+  scroll.style.opacity = '1';
 
   // Terminal objective
-  if (scene.type === 'hack' && scene.terminal_task) {
-    document.getElementById('obj-t').textContent = scene.terminal_task;
+  document.getElementById('objText').textContent = 'No active task — read the story and choose.';
+
+  // Clear choices while loading
+  const clist = document.getElementById('choices-list');
+  clist.innerHTML = '<div class="c-wait">▸ Loading scene...</div>';
+
+  // Render panels BEFORE terminal
+  const panels = scene.panels || [];
+  for (let i = 0; i < panels.length; i++) {
+    const p = panels[i];
+    const el = buildPanel(p);
+    el.style.animationDelay = (i * 0.07) + 's';
+    scroll.appendChild(el);
+  }
+
+  // Run auto terminal in parallel with reading the story
+  if (scene.terminal && scene.terminal.length > 0) {
     tLog('', 'info');
-    tLog('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'info');
-    tLog('  NEW OBJECTIVE', 'warn');
-    tLog('  ' + scene.terminal_task, 'success');
-    if (scene.hint) tLog('  HINT: ' + scene.hint, 'info');
-    tLog('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'info');
-    tLog('', 'info');
+    tLog('─'.repeat(38), 'info');
+    if (scene.type === 'hack') {
+      const objText = scene.panels && scene.panels.length ? scene.panels[scene.panels.length-1].text || '' : 'Executing...';
+      document.getElementById('objText').textContent = '↳ Auto-running mission tools...';
+    }
+    // start auto terminal — don't await here so story panels show simultaneously
+    runAutoTerminal(scene).then(() => {
+      // After terminal finishes, show panels_after and choices
+      showAfterPanels(scene, scroll);
+    });
   } else {
-    document.getElementById('obj-t').textContent = 'No active task — choose your action in the story panel.';
+    // No terminal — show choices immediately
+    await sleep(panels.length * 80 + 400);
+    showAfterPanels(scene, scroll);
   }
 }
 
-function renderCinematic(scene, wrap) {
-  const dialogue = scene.dialogue || [];
-  dialogue.forEach((line, i) => {
-    const block = document.createElement('div');
-    block.className = 'dialogue-block';
-    block.style.animationDelay = (i * 0.08) + 's';
-    if (line.speaker) {
-      const spEl = document.createElement('div');
-      const spLow = line.speaker.toLowerCase();
-      let cls = 'speaker';
-      if (spLow.startsWith('you')) cls += ' you';
-      else if (spLow.startsWith('system') || spLow.startsWith('beacon')) cls += ' system';
-      else if (spLow.startsWith('handler') || spLow.startsWith('ciso') || spLow.startsWith('board')) cls += ' handler';
-      spEl.className = cls;
-      spEl.textContent = line.speaker;
-      block.appendChild(spEl);
-      const spText = document.createElement('div');
-      spText.className = 'speech';
-      spText.textContent = line.text;
-      block.appendChild(spText);
-    } else {
-      const nar = document.createElement('div');
-      nar.className = 'narration';
-      nar.textContent = line.text;
-      block.appendChild(nar);
-    }
-    wrap.appendChild(block);
-  });
-}
-
-function renderHack(scene, wrap) {
-  if (scene.story_before) {
-    const p = document.createElement('div');
-    p.className = 'story-p';
-    p.textContent = scene.story_before;
-    wrap.appendChild(p);
+async function showAfterPanels(scene, scroll) {
+  // Panels after terminal runs
+  const after = scene.panels_after || [];
+  for (let i = 0; i < after.length; i++) {
+    await sleep(120);
+    const el = buildPanel(after[i]);
+    el.style.animationDelay = '0s';
+    el.classList.add('after-block');
+    scroll.appendChild(el);
+    scroll.scrollTop = scroll.scrollHeight;
   }
-  // placeholder for story_after — shown after unlock
-  const afterDiv = document.createElement('div');
-  afterDiv.id = 'story-after-' + scene.id;
-  wrap.appendChild(afterDiv);
+  await sleep(200);
+  // Reveal choices
+  buildChoices(scene.choices || []);
+  document.getElementById('objText').textContent = scene.type === 'hack'
+    ? '↳ Terminal complete — make your decision'
+    : 'No active task — choose your next move';
 }
 
-function onSceneUnlocked(scene) {
-  tLog('', 'info');
-  tLog('✔  OBJECTIVE COMPLETE', 'success');
-  tLog('', 'info');
-  // Show story_after
-  if (scene.story_after) {
-    const afterDiv = document.getElementById('story-after-' + scene.id);
-    if (afterDiv) {
-      const p = document.createElement('div');
-      p.className = 'story-p unlock-banner fade-in';
-      p.style.borderColor = 'var(--accent)';
-      p.style.color = '#ccc';
-      p.textContent = scene.story_after;
-      afterDiv.appendChild(p);
-      document.getElementById('scene-body').scrollTop = 99999;
-    }
+function buildPanel(p) {
+  const div = document.createElement('div');
+  div.className = 'panel';
+  if (p.type === 'narration') {
+    const n = document.createElement('div');
+    n.className = 'narration';
+    n.textContent = p.text;
+    div.appendChild(n);
+  } else if (p.type === 'dialogue') {
+    const spk = document.createElement('div');
+    spk.className = 'speaker-row';
+    const s = document.createElement('span');
+    const spkLow = (p.speaker || '').toLowerCase();
+    let cls = 'default';
+    if (spkLow.startsWith('you') || spkLow.startsWith('self')) cls = 'you';
+    else if (['handler','board','ciso'].some(w => spkLow.startsWith(w))) cls = 'handler';
+    else if (['system','beacon'].some(w => spkLow.startsWith(w))) cls = 'system';
+    s.className = 'spk ' + cls;
+    s.textContent = p.speaker;
+    spk.appendChild(s);
+    div.appendChild(spk);
+    const sp = document.createElement('div');
+    sp.className = 'speech';
+    sp.textContent = p.text;
+    div.appendChild(sp);
   }
-  revealChoices(scene);
+  return div;
 }
 
-// ── CHOICES ───────────────────────────────────────────────────────────
-function renderChoices(scene) {
+function buildChoices(choices) {
   const list = document.getElementById('choices-list');
   list.innerHTML = '';
-  const locked = document.getElementById('c-locked');
-
-  if (scene.type === 'hack' && scene.terminal_task) {
-    // Locked until terminal done
-    if (locked) { locked.style.display = 'block'; list.appendChild(locked); }
-    list.dataset.pending = JSON.stringify(scene.choices || []);
-  } else {
-    // Cinematic — show immediately
-    buildChoiceBtns(scene.choices || [], list);
-  }
-}
-
-function revealChoices(scene) {
-  const list = document.getElementById('choices-list');
-  list.innerHTML = '';
-  try {
-    const pending = JSON.parse(list.dataset.pending || '[]');
-    buildChoiceBtns(pending, list);
-  } catch {}
-}
-
-function buildChoiceBtns(choices, container) {
+  if (!choices.length) return;
   choices.forEach((ch, i) => {
     const btn = document.createElement('button');
     btn.className = 'c-btn';
-    btn.innerHTML = `<span class="c-key">[${i+1}]</span>${ch.text}`;
-    btn.onclick = () => chooseOption(ch);
-    container.appendChild(btn);
+    btn.style.animationDelay = (i * 0.1) + 's';
+    btn.innerHTML = `<span class="c-num">[${i+1}]</span>${ch.text}`;
+    btn.onclick = () => pickChoice(ch);
+    list.appendChild(btn);
   });
 }
 
-function chooseOption(ch) {
+async function pickChoice(ch) {
   addScore(ch.score || 0);
-  tLog('', 'info');
+  tLog('');
   tLog('▸ DECISION: ' + ch.text, 'warn');
-  tLog('', 'info');
-  if (ch.next === currentSceneId) { loadScene(ch.next); return; }
-  // Small scene transition delay
-  document.getElementById('scene-body').style.opacity = '0';
-  document.getElementById('scene-body').style.transition = 'opacity .3s';
-  setTimeout(() => {
-    document.getElementById('scene-body').style.opacity = '1';
-    loadScene(ch.next);
-  }, 300);
+  tLog('');
+  // Fade out
+  const scroll = document.getElementById('scene-scroll');
+  scroll.style.opacity = '0';
+  await sleep(280);
+  loadScene(ch.next);
 }
 
-// ── CHAPTER PROGRESS BAR ──────────────────────────────────────────────
-function updateChapterProgress(ch, currentId) {
+// ─────────────────────────────────────────────────────────────────────────────
+//  CHAPTER PROGRESS
+// ─────────────────────────────────────────────────────────────────────────────
+function setChProgress(ch, currentId) {
   const scenes = ch.scenes || [];
   const idx = scenes.findIndex(s => s.id === currentId);
   const pct = scenes.length > 1 ? (idx / (scenes.length - 1)) * 100 : 100;
-  document.getElementById('ch-fill').style.width = pct + '%';
+  document.getElementById('chFill').style.width = pct + '%';
 }
 
-// ── HUD ───────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+//  SCORE
+// ─────────────────────────────────────────────────────────────────────────────
 function addScore(n) {
-  state.score = Math.max(0, state.score + n);
-  document.getElementById('s-score').textContent = state.score;
-}
-function updateStealth(n) {
-  state.stealth = Math.max(0, Math.min(100, state.stealth + n));
-  document.getElementById('s-stealth').textContent = state.stealth + '%';
-  const fill = document.getElementById('s-fill');
-  fill.style.width = state.stealth + '%';
-  fill.style.background = state.stealth > 60 ? 'var(--g)' : state.stealth > 30 ? 'var(--y)' : 'var(--r)';
-  if (state.stealth <= 0) triggerDetected();
+  score = Math.max(0, score + n);
+  document.getElementById('scoreVal').textContent = score;
 }
 
-// ── DETECTED ──────────────────────────────────────────────────────────
-function triggerDetected() {
-  document.getElementById('det-overlay').style.display = 'block';
-  tLog('', 'err');
-  tLog('!!! INTRUSION DETECTED !!!', 'err');
-  tLog('Security team is responding. Abort.', 'err');
-  document.getElementById('choices-list').innerHTML =
-    `<button class="c-btn" style="color:var(--r);border-color:var(--r)" onclick="window.location.href='/'">[ ABORT MISSION ]</button>`;
-}
-
-// ── END SCREEN ────────────────────────────────────────────────────────
-function showEnd(scene) {
-  const acc = scene.accent || ACCENT;
+// ─────────────────────────────────────────────────────────────────────────────
+//  END SCREEN
+// ─────────────────────────────────────────────────────────────────────────────
+function showEnd() {
+  const d = STORY.debrief || {};
   const screen = document.getElementById('end-screen');
   screen.style.display = 'block';
+  const acc = STORY.meta.color;
   let html = `<div class="end-inner">`;
-  html += `<div class="end-title" style="color:${acc}">${scene.title || 'MISSION COMPLETE'}</div>`;
-  html += `<div class="end-score">FINAL SCORE: ${state.score} pts &nbsp;|&nbsp; OPERATIVE: ${localStorage.getItem('wg_alias')||'Unknown'}</div>`;
-  (scene.debrief || []).forEach(section => {
-    html += `<div class="debrief-section">`;
-    html += `<div class="db-label">${section.label}</div>`;
-    (section.items || []).forEach(item => {
+  html += `<div class="end-title" style="color:${acc}">${d.title || 'MISSION COMPLETE'}</div>`;
+  html += `<div class="end-score">FINAL SCORE: ${score} &nbsp;·&nbsp; OPERATIVE: ${ALIAS}</div>`;
+  (d.sections || []).forEach(sec => {
+    html += `<div class="db-section">`;
+    html += `<div class="db-sec-lbl" style="color:${sec.color || acc}">${sec.label}</div>`;
+    (sec.items || []).forEach(item => {
       html += `<div class="db-item">${item}</div>`;
     });
     html += `</div>`;
   });
-  html += `<div class="end-btns">
-    <button class="end-btn" style="--accent:${acc}" onclick="window.location.href='/'">[ RETURN TO HQ ]</button>
-    <button class="end-btn sec" onclick="window.location.reload()">[ REPLAY ]</button>
+  html += `<div class="end-actions">
+    <button class="end-btn" style="--acc:${acc}" onclick="window.location.href='/'">[ RETURN TO HQ ]</button>
+    <button class="end-btn muted" onclick="location.reload()">[ REPLAY ]</button>
   </div></div>`;
   screen.innerHTML = html;
   tLog('', 'success');
-  tLog('█████████████████████████████████████', 'success');
-  tLog('  MISSION COMPLETE', 'success');
-  tLog('  SCORE: ' + state.score, 'success');
-  tLog('█████████████████████████████████████', 'success');
+  tLog('█'.repeat(36), 'success');
+  tLog('  MISSION COMPLETE — SCORE: ' + score, 'success');
+  tLog('█'.repeat(36), 'success');
 }
 
-// ── BOOT ──────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────────────────────
+//  UTILS
+// ─────────────────────────────────────────────────────────────────────────────
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function goBack() {
+  if (confirm('Abort mission and return to HQ?')) window.location.href = '/';
+}
+
+document.getElementById('main').addEventListener('click', () => cmdInput.focus());
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  BOOT
+// ─────────────────────────────────────────────────────────────────────────────
 function boot() {
   tLog('WARGAMING TERMINAL v2.0', 'success');
-  tLog('ROOT MAFIA | PM2003', 'info');
-  tLog('─'.repeat(38), 'info');
-  tLog('Type  help  for available tools.', 'info');
-  tLog('─'.repeat(38), 'info');
-  tLog('', 'info');
-  // start first scene
+  tLog('ROOT MAFIA  |  PM2003', 'info');
+  tLog('─'.repeat(36), 'info');
+  tLog('Type  help  to see available tools.', 'info');
+  tLog('─'.repeat(36), 'info');
+  tLog('');
   loadScene(STORY.chapters[0].scenes[0].id);
 }
-
-// click anywhere on main to focus terminal
-document.getElementById('main').addEventListener('click', () => cmdInput.focus());
 
 boot();
 </script>
