@@ -1,0 +1,172 @@
+{
+  "meta": {
+    "id": "phishing_attack",
+    "title": "Hook, Line & Sinker",
+    "tagline": "One email. One click. The whole company.",
+    "genre": "Social Engineering & Phishing",
+    "difficulty": 1,
+    "chapters": 3,
+    "color": "#00ff41",
+    "icon": "🎣",
+    "cover_bg": "#000d00"
+  },
+  "chapters": [
+    {
+      "id": "ch1",
+      "title": "Chapter 1",
+      "subtitle": "The Setup",
+      "scenes": [
+        {
+          "id": "start",
+          "type": "story",
+          "image": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=900&q=80&fit=crop",
+          "image_caption": "Target: Nexagen Corp — 250 employees",
+          "location": "📍  Nexagen Corp HQ  |  Finance Department  |  09:00 AM",
+          "panels": [
+            { "type": "narration", "text": "Your client: Nexagen Corp. 250 employees. Finance department handles $2M in wire transfers daily." },
+            { "type": "narration", "text": "Your job: prove their staff will click a phishing email. Leadership doesn't believe it. You're about to show them." },
+            { "type": "dialogue", "speaker": "CLIENT", "text": "We've done security training. Our people know better. Prove us wrong — if you can." },
+            { "type": "dialogue", "speaker": "YOU", "text": "Give me 48 hours." }
+          ],
+          "terminal": [],
+          "choices": [
+            { "text": "Research the target company first", "next": "osint", "score": 100 },
+            { "text": "Jump straight to crafting the email", "next": "craft_email", "score": 60 }
+          ]
+        },
+        {
+          "id": "osint",
+          "type": "hack",
+          "image": "https://images.unsplash.com/photo-1573164713988-8665fc963095?w=900&q=80&fit=crop",
+          "image_caption": "OSINT recon — LinkedIn, company website",
+          "location": "🔍  OSINT Phase  |  Passive Recon  |  09:15 AM",
+          "panels": [
+            { "type": "narration", "text": "You start with LinkedIn. Nexagen has 47 employees listed publicly. The CFO posted 3 days ago about an upcoming vendor audit." },
+            { "type": "dialogue", "speaker": "YOU", "text": "A vendor audit. Perfect timing. People expect emails about audits." }
+          ],
+          "terminal": [
+            { "cmd": "theHarvester -d nexagencorp.com -b linkedin,google", "delay": 600, "output": "[+] Emails found:\n  j.miller@nexagencorp.com (CFO)\n  a.chen@nexagencorp.com (Finance Manager)\n  hr@nexagencorp.com\n  accounts@nexagencorp.com\n\n[+] LinkedIn profiles: 47 employees\n[+] Tech stack: Office 365, Salesforce\n[+] Recent post: CFO mentions vendor audit this week" },
+            { "cmd": "whois nexagencorp.com", "delay": 400, "output": "Registrar: GoDaddy\nCreated: 2011-03-14\nExpires: 2026-03-14\nName Servers: ns1.nexagencorp.com" }
+          ],
+          "panels_after": [
+            { "type": "narration", "text": "CFO email confirmed. Finance manager identified. The vendor audit is your hook." }
+          ],
+          "choices": [
+            { "text": "Craft a spear phishing email impersonating their auditor", "next": "craft_email", "score": 150 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch2",
+      "title": "Chapter 2",
+      "subtitle": "The Lure",
+      "scenes": [
+        {
+          "id": "craft_email",
+          "type": "hack",
+          "image": "https://images.unsplash.com/photo-1614680376573-df3480f0c6ff?w=900&q=80&fit=crop",
+          "image_caption": "Crafting the phishing lure",
+          "location": "✉️  Email Crafting  |  GoPhish Setup  |  10:30 AM",
+          "panels": [
+            { "type": "narration", "text": "You set up GoPhish on a VPS. Domain: nexagen-audit-2024.com — registered yesterday, looks fresh and real." },
+            { "type": "narration", "text": "Subject: URGENT: Vendor Compliance Form Required by COB Friday. From: audit@nexagen-audit-2024.com." }
+          ],
+          "terminal": [
+            { "cmd": "gophish --config config.json &", "delay": 400, "output": "GoPhish v0.12.1 started\nAdmin interface: https://127.0.0.1:3333\nPhishing server: http://0.0.0.0:80" },
+            { "cmd": "# Creating campaign: Nexagen_VendorAudit_2024", "delay": 300, "output": "[+] Campaign created\n[+] Target list: 47 emails imported\n[+] Template: vendor_compliance_urgent.html\n[+] Landing page: fake_docusign_login.html\n[+] Sending domain: nexagen-audit-2024.com\n[+] Launch scheduled: 11:00 AM" }
+          ],
+          "panels_after": [
+            { "type": "narration", "text": "Campaign ready. 47 targets. The email looks exactly like a DocuSign compliance request." },
+            { "type": "dialogue", "speaker": "YOU", "text": "Now we wait." }
+          ],
+          "choices": [
+            { "text": "Launch the campaign", "next": "results", "score": 200 }
+          ]
+        },
+        {
+          "id": "results",
+          "type": "story",
+          "image": "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=900&q=80&fit=crop",
+          "image_caption": "GoPhish dashboard — tracking opens & clicks",
+          "location": "📊  Campaign Results  |  GoPhish Dashboard  |  02:14 PM",
+          "panels": [
+            { "type": "narration", "text": "3 hours after launch. The dashboard is lighting up." },
+            { "type": "dialogue", "speaker": "GOPHISH", "text": "Emails opened: 31/47 (66%). Links clicked: 18/47 (38%). Credentials submitted: 9/47 (19%)." },
+            { "type": "narration", "text": "Nine people handed over their Office 365 credentials to a fake login page. One of them is the Finance Manager." },
+            { "type": "dialogue", "speaker": "YOU", "text": "a.chen@nexagencorp.com. Finance Manager. Domain credentials. That's the win." }
+          ],
+          "terminal": [
+            { "cmd": "curl http://127.0.0.1:3333/api/campaigns/1/results", "delay": 300, "output": "{\"opened\": 31, \"clicked\": 18, \"submitted\": 9}\n\nCaptured credentials:\n  a.chen / Nexagen@2024!  [Finance Manager]\n  m.patel / Monday123    [HR]\n  t.wong / nexagen1       [Accounts]" }
+          ],
+          "choices": [
+            { "text": "Package the report for the client", "next": "report", "score": 300 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch3",
+      "title": "Chapter 3",
+      "subtitle": "The Proof",
+      "scenes": [
+        {
+          "id": "report",
+          "type": "story",
+          "image": "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=900&q=80&fit=crop",
+          "image_caption": "Pentest report delivered",
+          "location": "💼  Client Debrief  |  Nexagen Corp  |  Next Morning",
+          "panels": [
+            { "type": "narration", "text": "You walk into the boardroom. The CFO who said his people would never click — he's in the front row." },
+            { "type": "narration", "text": "You open the report. Page 1: 38% click rate. Page 2: Finance Manager's credentials." },
+            { "type": "dialogue", "speaker": "CFO", "text": "That's... our actual credentials?" },
+            { "type": "dialogue", "speaker": "YOU", "text": "Captured in under 3 hours. No malware. No zero-days. Just an email." }
+          ],
+          "terminal": [
+            { "cmd": "# Final report statistics", "delay": 200, "output": "Campaign: Nexagen_VendorAudit_2024\nDuration: 3h 14m\nOpen rate: 66%  (industry avg: 22%)\nClick rate: 38%  (industry avg: 8%)\nCred capture: 19% (9 employees)\n\nHighest risk: Finance Dept (3/5 clicked)\nRecommended: Mandatory phishing simulation training" }
+          ],
+          "choices": [
+            { "text": "[ MISSION COMPLETE — VIEW DEBRIEF ]", "next": "__end__", "score": 500 }
+          ]
+        }
+      ]
+    }
+  ],
+  "debrief": {
+    "title": "🎣  HOOK, LINE & SINKER — COMPLETE",
+    "sections": [
+      {
+        "label": "WHAT MADE THE ATTACK WORK",
+        "color": "#ff0040",
+        "items": [
+          "Pretext matched a real ongoing event (vendor audit)",
+          "Domain registered recently — passed quick visual inspection",
+          "Fake DocuSign page harvested Office 365 credentials",
+          "No technical exploits needed — pure psychology",
+          "66% open rate — employees expected audit-related emails"
+        ]
+      },
+      {
+        "label": "REAL WORLD CONTEXT",
+        "color": "#ff9500",
+        "items": [
+          "91% of all cyberattacks begin with a phishing email",
+          "Average cost of a successful phishing breach: $4.9M",
+          "BEC (Business Email Compromise) cost businesses $2.9B in 2023",
+          "Spear phishing is 3x more effective than generic phishing"
+        ]
+      },
+      {
+        "label": "RECOMMENDED FIXES",
+        "color": "#00ff41",
+        "items": [
+          "Regular phishing simulations for all staff",
+          "DMARC/DKIM/SPF enforcement on email domain",
+          "MFA on all Office 365 accounts — credentials alone aren't enough",
+          "Report phishing button in email client",
+          "Finance team: verbal confirmation before any wire transfer"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,166 @@
+{
+  "meta": {
+    "id": "ransomware",
+    "title": "Cryptolock",
+    "tagline": "Your files are hostage. The clock is ticking.",
+    "genre": "Ransomware Simulation",
+    "difficulty": 4,
+    "chapters": 4,
+    "color": "#ff0040",
+    "icon": "🔒",
+    "cover_bg": "#100000"
+  },
+  "chapters": [
+    {
+      "id": "ch1",
+      "title": "Chapter 1",
+      "subtitle": "Initial Access",
+      "scenes": [
+        {
+          "id": "start",
+          "type": "story",
+          "image": "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=900&q=80&fit=crop",
+          "image_caption": "HealthFirst Hospital Network — under ransomware attack",
+          "location": "🏥  HealthFirst Regional Hospital  |  Network Breach  |  02:00 AM",
+          "panels": [
+            { "type": "narration", "text": "This is a red team simulation of a ransomware attack on HealthFirst Regional Hospital. 400 beds. 1,200 staff. Active patient care systems." },
+            { "type": "narration", "text": "Goal: demonstrate how a real ransomware group would infiltrate, spread, and encrypt. Safely. In a test environment." },
+            { "type": "dialogue", "speaker": "RED TEAM LEAD", "text": "Ransomware groups typically enter via phishing or exposed RDP. We start the same way." }
+          ],
+          "terminal": [],
+          "choices": [
+            { "text": "Scan for exposed RDP services first", "next": "rdp_scan", "score": 100 }
+          ]
+        },
+        {
+          "id": "rdp_scan",
+          "type": "hack",
+          "image": "https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=900&q=80&fit=crop",
+          "image_caption": "RDP exposed to internet — brute forced",
+          "location": "🔍  External Recon  |  HealthFirst IP Range  |  02:05 AM",
+          "panels": [
+            { "type": "narration", "text": "Hospitals are notorious for exposed RDP. IT staff need remote access. Security is often an afterthought." }
+          ],
+          "terminal": [
+            { "cmd": "nmap -p 3389 --open 203.0.113.0/24", "delay": 900, "output": "203.0.113.14  3389/tcp open  ms-wbt-server  [INTERNET-FACING RDP]\n203.0.113.22  3389/tcp open  ms-wbt-server  [RDP]\n\n[!] Two RDP servers exposed to internet without VPN" },
+            { "cmd": "hydra -L users.txt -P rockyou.txt rdp://203.0.113.14", "delay": 1500, "output": "Hydra v9.4 starting attack on rdp://203.0.113.14\n\n[3389][rdp] host: 203.0.113.14  login: backup_admin  password: Hospital123\n\n1 valid credential found." }
+          ],
+          "panels_after": [
+            { "type": "narration", "text": "backup_admin / Hospital123. An old backup account. Never disabled. RDP exposed to the internet. This is exactly how WannaCry started spreading." }
+          ],
+          "choices": [
+            { "text": "RDP in and begin lateral movement", "next": "lateral", "score": 200 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch2",
+      "title": "Chapter 2",
+      "subtitle": "Spreading Through the Network",
+      "scenes": [
+        {
+          "id": "lateral",
+          "type": "hack",
+          "image": "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=900&q=80&fit=crop",
+          "image_caption": "Lateral movement — domain controller targeted",
+          "location": "🕸  Lateral Movement  |  HealthFirst Internal  |  02:31 AM",
+          "panels": [
+            { "type": "narration", "text": "You're on the backup server. From here you pivot. The hospital's network has almost no segmentation — clinical systems and admin systems share the same flat network." }
+          ],
+          "terminal": [
+            { "cmd": "nmap -sn 10.10.0.0/16", "delay": 800, "output": "10.10.1.5   HFDC01          (Domain Controller)\n10.10.2.10  HF-PACS-SERVER  (Medical imaging)\n10.10.2.20  HF-EMR-DB       (Patient records)\n10.10.3.5   HF-BACKUP-NAS   (Backup storage)\n10.10.4.1   HF-PHARMACY     (Drug dispensing system)\n284 hosts online" },
+            { "cmd": "mimikatz.exe \"privilege::debug lsadump::dcsync /domain:HEALTHFIRST /user:Administrator\"", "delay": 1000, "output": "[DC] 'HEALTHFIRST.LOCAL' will be the domain\n[DC] 'HFDC01.HEALTHFIRST.LOCAL' will be the DC server\n\nObject  : Administrator\n[...] Hash NTLM: aad3b435b51404eeaad3b435b51404ee\n\n[+] Domain Admin hash captured via DCSync" }
+          ],
+          "panels_after": [
+            { "type": "narration", "text": "Domain Admin. Every machine in the hospital network is now reachable. Patient records. Pharmacy. Medical imaging. All of it." },
+            { "type": "dialogue", "speaker": "RED TEAM LEAD", "text": "In a real attack, ransomware would deploy here. We document instead." }
+          ],
+          "choices": [
+            { "text": "Simulate the encryption stage — document impact", "next": "simulate_encrypt", "score": 300 }
+          ]
+        },
+        {
+          "id": "simulate_encrypt",
+          "type": "hack",
+          "image": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=900&q=80&fit=crop",
+          "image_caption": "Encryption simulation — file systems mapped",
+          "location": "☢️  Encryption Simulation  |  Scope: ALL SYSTEMS  |  03:02 AM",
+          "panels": [
+            { "type": "narration", "text": "Real ransomware would now deploy to all 284 hosts simultaneously. Files encrypted. Backups targeted first." }
+          ],
+          "terminal": [
+            { "cmd": "# Simulation only — no actual encryption", "delay": 200, "output": "[SIM] Target scope: 284 hosts\n[SIM] Critical systems identified:\n  • Patient records (EMR): 2.4TB\n  • Medical imaging (PACS): 18TB\n  • Pharmacy dispensing: 340GB\n  • Backup NAS: 24TB\n\n[SIM] Estimated encryption time: 4-6 hours\n[SIM] Backup NAS would be encrypted FIRST\n[SIM] Ransom demand estimate: $2.5M USD\n[SIM] Recovery without backup: 3-6 weeks" }
+          ],
+          "panels_after": [
+            { "type": "narration", "text": "This is exactly what happened to Universal Health Services in 2020. 400 hospitals. $67M in damages. Patients diverted. Lives at risk." }
+          ],
+          "choices": [
+            { "text": "Document everything — prepare the report", "next": "report", "score": 400 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch3",
+      "title": "Chapter 3",
+      "subtitle": "The Report",
+      "scenes": [
+        {
+          "id": "report",
+          "type": "story",
+          "image": "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=900&q=80&fit=crop",
+          "image_caption": "Red team report — emergency remediation",
+          "location": "💼  Emergency Board Meeting  |  HealthFirst  |  Next Morning",
+          "panels": [
+            { "type": "narration", "text": "The board meeting is tense. You present the simulation: how long from exposed RDP to Domain Admin. 26 minutes." },
+            { "type": "dialogue", "speaker": "CISO", "text": "26 minutes. If this were real..." },
+            { "type": "dialogue", "speaker": "YOU", "text": "Patients on life support. Pharmacy locked. Surgeries cancelled. And backup NAS encrypted before anyone could stop it." },
+            { "type": "narration", "text": "The hospital allocates emergency budget. Remediation starts within the week." }
+          ],
+          "terminal": [],
+          "choices": [
+            { "text": "[ MISSION COMPLETE — VIEW DEBRIEF ]", "next": "__end__", "score": 500 }
+          ]
+        }
+      ]
+    }
+  ],
+  "debrief": {
+    "title": "🔒  CRYPTOLOCK — COMPLETE",
+    "sections": [
+      {
+        "label": "ATTACK PATH",
+        "color": "#ff0040",
+        "items": [
+          "Internet-facing RDP on backup server with weak password",
+          "Flat network — backup server reached domain controller",
+          "DCSync attack extracted Domain Admin hash from backup account",
+          "All 284 hosts reachable within 26 minutes of initial access",
+          "Backup NAS on same network — would be encrypted with everything else"
+        ]
+      },
+      {
+        "label": "REAL INCIDENTS",
+        "color": "#ff9500",
+        "items": [
+          "Universal Health Services (2020): 400 hospitals, $67M damages",
+          "Ireland HSE (2021): 80,000 healthcare records stolen, weeks of downtime",
+          "Change Healthcare (2024): $22M ransom, US pharmacy network paralysed",
+          "WannaCry (2017): NHS shutdown, 80 trusts affected, £92M cost"
+        ]
+      },
+      {
+        "label": "FIXES",
+        "color": "#00ff41",
+        "items": [
+          "Disable all direct internet-facing RDP — VPN with MFA required",
+          "Segment clinical, admin, and backup networks via VLAN",
+          "Offline air-gapped backups that ransomware cannot reach",
+          "Privileged Access Workstations (PAW) for admin accounts",
+          "EDR on all endpoints — detect and stop lateral movement"
+        ]
+      }
+    ]
+  }
+}

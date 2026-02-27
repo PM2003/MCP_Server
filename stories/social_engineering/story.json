@@ -1,0 +1,169 @@
+{
+  "meta": {
+    "id": "social_engineering",
+    "title": "The Confidence Game",
+    "tagline": "The best firewall in the world can't stop a polite phone call.",
+    "genre": "Social Engineering & Vishing",
+    "difficulty": 3,
+    "chapters": 3,
+    "color": "#e056fd",
+    "icon": "📞",
+    "cover_bg": "#0a0010"
+  },
+  "chapters": [
+    {
+      "id": "ch1",
+      "title": "Chapter 1",
+      "subtitle": "Reconnaissance",
+      "scenes": [
+        {
+          "id": "start",
+          "type": "story",
+          "image": "https://images.unsplash.com/photo-1573164713988-8665fc963095?w=900&q=80&fit=crop",
+          "image_caption": "Target: Meridian Bank IT Helpdesk",
+          "location": "📍  Remote  |  Social Engineering Pentest  |  Day 1",
+          "panels": [
+            { "type": "narration", "text": "Your target: the IT helpdesk at Meridian Bank. Your mission: get them to reset an account password without proper verification." },
+            { "type": "narration", "text": "This is a red team engagement. No technical hacking — just words, confidence, and a story that holds together." },
+            { "type": "dialogue", "speaker": "YOU", "text": "First I need to know who works there. Names. Roles. Habits. The script writes itself from there." }
+          ],
+          "terminal": [],
+          "choices": [
+            { "text": "Research the helpdesk team on LinkedIn", "next": "recon", "score": 100 }
+          ]
+        },
+        {
+          "id": "recon",
+          "type": "hack",
+          "image": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=900&q=80&fit=crop",
+          "image_caption": "LinkedIn recon — IT helpdesk staff identified",
+          "location": "🔍  OSINT  |  LinkedIn + Company Site  |  09:00 AM",
+          "panels": [
+            { "type": "narration", "text": "LinkedIn. Meridian Bank employees. IT department. You find three helpdesk analysts. Their names are public." }
+          ],
+          "terminal": [
+            { "cmd": "theHarvester -d meridianbank.com -b linkedin", "delay": 700, "output": "[+] IT Helpdesk staff identified:\n  Tom Baker   — IT Support Analyst\n  Priya Nair  — IT Support Analyst  \n  James Liu   — IT Manager\n\n[+] Company policy page found: meridianbank.com/careers\n[+] Job listing: mentions ServiceNow ticketing system\n[+] Org chart leak: HR Director: Sandra Reeves" },
+            { "cmd": "# Building pretext", "delay": 300, "output": "Pretext identity: Robert Chen, VP Sales\nDept: Sales (far from IT — helpdesk won't know him)\nScenario: Locked out before a critical client call\nUrgency: Creates pressure to bypass normal process\nTarget agent: Tom Baker (most junior — most likely to comply)" }
+          ],
+          "panels_after": [
+            { "type": "narration", "text": "Identity built. Scenario ready. Time to pick up the phone." }
+          ],
+          "choices": [
+            { "text": "Make the call", "next": "the_call", "score": 150 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch2",
+      "title": "Chapter 2",
+      "subtitle": "The Call",
+      "scenes": [
+        {
+          "id": "the_call",
+          "type": "story",
+          "image": "https://images.unsplash.com/photo-1423666639041-f56000c27a9a?w=900&q=80&fit=crop",
+          "image_caption": "Vishing call — spoofed caller ID",
+          "location": "📞  Vishing Call  |  Spoofed: +1 (555) 823-4400  |  10:47 AM",
+          "panels": [
+            { "type": "narration", "text": "You spoof your caller ID to show a Meridian Bank internal number. The phone rings. Tom Baker picks up." },
+            { "type": "dialogue", "speaker": "TOM", "text": "IT Helpdesk, this is Tom." },
+            { "type": "dialogue", "speaker": "YOU (as Robert Chen)", "text": "Tom, thank god. Robert Chen here, VP Sales. I'm in the lobby with a client and my laptop is completely locked out. The client flies back to Singapore in 45 minutes." },
+            { "type": "dialogue", "speaker": "TOM", "text": "Oh — I can help with that. Can I get your employee ID?" },
+            { "type": "dialogue", "speaker": "YOU (as Robert Chen)", "text": "EMP-4472. Tom, I'm sorry to rush you but Sandra Reeves authorised this directly — she'll be sending a ticket through. I just need the reset before she does because the client is standing right here." },
+            { "type": "dialogue", "speaker": "TOM", "text": "Uh... okay, let me just... yeah I can do a temporary password reset. Give me one second." },
+            { "type": "narration", "text": "The name-drop. The urgency. The third-party authority. Tom never called back to verify. The password is reset in 90 seconds." }
+          ],
+          "terminal": [
+            { "cmd": "# Call outcome logged", "delay": 400, "output": "Duration: 1m 47s\nTechniques used:\n  ✓ Urgency (client in lobby, 45 min window)\n  ✓ Authority (VP title, Sandra Reeves name-drop)\n  ✓ Caller ID spoofing (internal number)\n  ✓ Pretext verification bypass\n\nResult: Password reset issued WITHOUT identity verification\nNew temp password: provided verbally to attacker" }
+          ],
+          "choices": [
+            { "text": "Use the reset credentials to access the account", "next": "access", "score": 250 }
+          ]
+        },
+        {
+          "id": "access",
+          "type": "hack",
+          "image": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=900&q=80&fit=crop",
+          "image_caption": "Domain account accessed via social engineering",
+          "location": "🔓  Account Access  |  RChen@meridianbank.com  |  11:02 AM",
+          "panels": [
+            { "type": "narration", "text": "Tom gave you a temp password. You log in as Robert Chen, VP Sales. Domain access. Email access. Shared drives." }
+          ],
+          "terminal": [
+            { "cmd": "evil-winrm -i meridianbank.com -u RChen -p 'Temp@Reset2024'", "delay": 600, "output": "Evil-WinRM shell v3.5\n\nInfo: Establishing connection to remote endpoint\n[+] Connected to MERIDIAN-DC01\n\n*Evil-WinRM* PS C:\\Users\\RChen> whoami\nMERIDIAN\\RChen" },
+            { "cmd": "net user RChen /domain", "delay": 300, "output": "User name: RChen\nFull Name: Robert Chen\nDepartment: Sales\nMember of: Domain Users, VPN-Users, Sales-SharePoint\n\n[+] Access to: Sales SharePoint, internal email, VPN" }
+          ],
+          "panels_after": [
+            { "type": "narration", "text": "One phone call. One name-drop. One overworked helpdesk agent under pressure. You're inside the network." }
+          ],
+          "choices": [
+            { "text": "Document and report to client", "next": "debrief", "score": 300 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch3",
+      "title": "Chapter 3",
+      "subtitle": "The Lesson",
+      "scenes": [
+        {
+          "id": "debrief",
+          "type": "story",
+          "image": "https://images.unsplash.com/photo-1521737852567-6949f3f9f2b5?w=900&q=80&fit=crop",
+          "image_caption": "Security awareness training — Tom Baker attends first",
+          "location": "🏫  Client Debrief  |  Meridian Bank  |  Next Day",
+          "panels": [
+            { "type": "narration", "text": "You play the recording to the CISO. Tom Baker is in the room. His face goes pale when he hears himself reset the password." },
+            { "type": "dialogue", "speaker": "CISO", "text": "He passed every technical training. Perfect scores." },
+            { "type": "dialogue", "speaker": "YOU", "text": "Technical training doesn't cover a VP who sounds panicked and drops the HR Director's name. Tom did what any human under pressure would do." },
+            { "type": "narration": "Tom isn't blamed. The process is. No single agent should be able to reset any password without a ticket, a callback, and two-factor verification. The system failed him." }
+          ],
+          "terminal": [],
+          "choices": [
+            { "text": "[ MISSION COMPLETE — VIEW DEBRIEF ]", "next": "__end__", "score": 500 }
+          ]
+        }
+      ]
+    }
+  ],
+  "debrief": {
+    "title": "📞  THE CONFIDENCE GAME — COMPLETE",
+    "sections": [
+      {
+        "label": "SOCIAL ENGINEERING TECHNIQUES USED",
+        "color": "#ff0040",
+        "items": [
+          "Authority: VP title + senior staff name-drop (Sandra Reeves)",
+          "Urgency: Client in lobby, 45-minute flight deadline",
+          "Caller ID spoofing: Internal bank number — appeared legitimate",
+          "Preloaded knowledge: Employee ID, ServiceNow system name",
+          "Bypassed callback verification by referencing pending ticket"
+        ]
+      },
+      {
+        "label": "WHY IT WORKS",
+        "color": "#e056fd",
+        "items": [
+          "Helpdesk agents are trained to help — saying no feels wrong",
+          "Urgency disrupts rational evaluation",
+          "Authority creates compliance pressure",
+          "Social engineering exploits humans, not systems — no patch exists",
+          "Kevin Mitnick breached dozens of companies this way in the 1990s"
+        ]
+      },
+      {
+        "label": "FIXES",
+        "color": "#00ff41",
+        "items": [
+          "Mandatory callback to verified internal number before any reset",
+          "All password resets require a ticket ID first — no exceptions",
+          "Manager approval for executive account changes",
+          "Regular vishing simulation training (not just phishing)",
+          "Culture of psychological safety — agents must feel safe to say no"
+        ]
+      }
+    ]
+  }
+}
