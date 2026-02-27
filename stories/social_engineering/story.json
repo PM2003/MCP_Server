@@ -118,7 +118,7 @@
             { "type": "narration", "text": "You play the recording to the CISO. Tom Baker is in the room. His face goes pale when he hears himself reset the password." },
             { "type": "dialogue", "speaker": "CISO", "text": "He passed every technical training. Perfect scores." },
             { "type": "dialogue", "speaker": "YOU", "text": "Technical training doesn't cover a VP who sounds panicked and drops the HR Director's name. Tom did what any human under pressure would do." },
-            { "type": "narration": "Tom isn't blamed. The process is. No single agent should be able to reset any password without a ticket, a callback, and two-factor verification. The system failed him." }
+            { "type": "narration", "text": "Tom isn't blamed. The process is. No single agent should be able to reset any password without a ticket, a callback, and two-factor verification. The system failed him." }
           ],
           "terminal": [],
           "choices": [
