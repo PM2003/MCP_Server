@@ -19,6 +19,8 @@
         {
           "id": "intro",
           "type": "story",
+          "image": "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=900&q=80&fit=crop",
+          "image_caption": "Brew & Code Café — 03:47 AM",
           "location": "☕  Brew & Code Café   |   0.4 km from Clearview International   |   03:47 AM",
           "panels": [
             { "type": "narration", "text": "Rain hammers the café window. Outside, the control tower blinks red against a black sky. You're the only customer." },
@@ -36,6 +38,8 @@
         {
           "id": "wifi_recon",
           "type": "hack",
+          "image": "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=900&q=80&fit=crop",
+          "image_caption": "Network infiltration — Staff WiFi",
           "location": "💻  Airport_Staff_WiFi  |  MAC: spoofed  |  IP assigned: 10.10.0.247  |  03:52 AM",
           "panels": [
             { "type": "narration", "text": "You spoof your MAC and slip onto the staff network. DHCP hands you 10.10.0.247." },
@@ -58,6 +62,8 @@
         {
           "id": "physical_entry",
           "type": "story",
+          "image": "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=900&q=80&fit=crop",
+          "image_caption": "Maintenance Corridor B — 03:55 AM",
           "location": "🏗  Maintenance Corridor B  |  Camera blind spot  |  03:55 AM",
           "panels": [
             { "type": "narration", "text": "The contractor badge you printed gets you through the service entrance. Corridor B smells like jet fuel and concrete." },
@@ -78,6 +84,8 @@
         {
           "id": "vnc_probe",
           "type": "hack",
+          "image": "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=900&q=80&fit=crop",
+          "image_caption": "Probing ATC server — Port 5900",
           "location": "🎯  Target: 10.10.5.14  |  Probing VNC  |  04:11 AM",
           "panels": [
             { "type": "narration", "text": "You fire a quick service scan at port 5900. The output comes back in 3 seconds." },
@@ -105,6 +113,8 @@
         {
           "id": "vnc_desktop",
           "type": "story",
+          "image": "https://images.unsplash.com/photo-1569154941061-e231b4725ef1?w=900&q=80&fit=crop",
+          "image_caption": "ATC Control Room — STARS Radar active",
           "location": "🖥  VNC Session  |  ATC-PRIMARY-01  |  04:19 AM",
           "panels": [
             { "type": "narration", "text": "The screen loads. You're staring at the actual ATC workstation." },
@@ -124,6 +134,8 @@
         {
           "id": "admin_attack",
           "type": "hack",
+          "image": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=900&q=80&fit=crop",
+          "image_caption": "Apache Admin Panel — SQL Injection in progress",
           "location": "🕷  Apache Admin Panel  |  10.10.5.14:8080  |  04:23 AM",
           "panels": [
             { "type": "narration", "text": "The admin panel has a search field. You paste the URL into sqlmap and let it run." },
@@ -146,6 +158,8 @@
         {
           "id": "crack_hash",
           "type": "hack",
+          "image": "https://images.unsplash.com/photo-1591370874773-6702e8f12fd8?w=900&q=80&fit=crop",
+          "image_caption": "GPU password cracking — RTX 4090",
           "location": "🔓  Password Cracking  |  Local GPU  |  04:31 AM",
           "panels": [
             { "type": "narration", "text": "5f4dcc3b5aa765d61d8327de. MD5. No salt. You already know what this is going to take." }
@@ -171,6 +185,8 @@
         {
           "id": "root_shell",
           "type": "hack",
+          "image": "https://images.unsplash.com/photo-1629654297299-c8506221ca97?w=900&q=80&fit=crop",
+          "image_caption": "Root shell established — ATC-PRIMARY-01",
           "location": "💀  Root Shell  |  atc_admin@ATC-PRIMARY-01  |  04:39 AM",
           "panels": [
             { "type": "narration", "text": "You SSH in. The shell prompt appears. Root. You're the system now." },
@@ -194,6 +210,8 @@
         {
           "id": "inject_waypoint",
           "type": "hack",
+          "image": "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=900&q=80&fit=crop",
+          "image_caption": "Flight CX-447 — Live route data",
           "location": "⚠️  LIVE FLIGHT DB  |  CX-447 ACTIVE  |  04:47 AM  |  Departs in 1:43",
           "panels": [
             { "type": "narration", "text": "Your cursor sits on the waypoints field. The departure timer reads 1:43:00." },
@@ -215,6 +233,8 @@
         {
           "id": "ethical_end",
           "type": "story",
+          "image": "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=900&q=80&fit=crop",
+          "image_caption": "Evidence documented — 47 vulnerabilities",
           "location": "✅  Evidence Collection  |  04:47 AM",
           "panels": [
             { "type": "narration", "text": "You run sqlmap in read-only mode. Export the schema. Screenshot the VNC desktop showing the STARS radar." },
@@ -239,6 +259,8 @@
         {
           "id": "cover_tracks",
           "type": "hack",
+          "image": "https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?w=900&q=80&fit=crop",
+          "image_caption": "Covering tracks — wiping forensic evidence",
           "location": "🧹  Covering Tracks  |  04:52 AM  |  CX-447 departs in 1:38",
           "panels": [
             { "type": "narration", "text": "Three log files. Apache access. MySQL query history. VNC connection log. The morning shift supervisor logs in at 05:00." },
@@ -261,6 +283,8 @@
         {
           "id": "ending",
           "type": "story",
+          "image": "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?w=900&q=80&fit=crop",
+          "image_caption": "Flight CX-447 lifts off runway 28R — 06:30 AM",
           "location": "☕  Brew & Code Café  |  05:21 AM  |  CX-447 departs in 1:09",
           "panels": [
             { "type": "narration", "text": "The sky outside is shifting from black to deep blue. You order another coffee." },

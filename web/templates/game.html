@@ -38,12 +38,61 @@
     #story{width:55%;display:flex;flex-direction:column;border-right:1px solid #080808;overflow:hidden}
     #loc-bar{padding:7px 20px;background:#020202;border-bottom:1px solid #080808;
       font-size:.6em;color:#2a2a2a;letter-spacing:1px;flex-shrink:0}
-    #scene-scroll{flex:1;overflow-y:auto;padding:28px 28px 10px;scrollbar-width:thin;scrollbar-color:#0d0d0d transparent}
+    #scene-scroll{flex:1;overflow-y:auto;padding:0 0 10px;scrollbar-width:thin;scrollbar-color:#0d0d0d transparent}
 
-    /* panels */
-    .panel{margin-bottom:22px;opacity:0;animation:panelIn .4s ease forwards}
-    @keyframes panelIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+    /* ── SCENE IMAGE ── */
+    .scene-img-wrap{
+      position:relative;width:100%;height:240px;
+      overflow:hidden;flex-shrink:0;
+      animation:imgFade .6s ease forwards;
+    }
+    @keyframes imgFade{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:scale(1)}}
+    .scene-img{
+      width:100%;height:100%;object-fit:cover;
+      display:block;filter:brightness(.65) saturate(.8);
+      transition:filter .4s;
+    }
+    .scene-img-wrap:hover .scene-img{filter:brightness(.8) saturate(1)}
+    /* gradient overlay bottom */
+    .scene-img-overlay{
+      position:absolute;inset:0;
+      background:linear-gradient(
+        to bottom,
+        rgba(0,0,0,0) 30%,
+        rgba(0,0,0,.6) 70%,
+        rgba(0,0,0,.98) 100%
+      );
+    }
+    /* caption bar */
+    .scene-img-caption{
+      position:absolute;bottom:0;left:0;right:0;
+      padding:10px 20px 12px;
+      display:flex;align-items:center;gap:10px;
+    }
+    .scene-img-caption-dot{
+      width:5px;height:5px;border-radius:50%;background:var(--acc);flex-shrink:0;
+      animation:td 1.5s infinite;
+    }
+    @keyframes td{0%,100%{opacity:1}50%{opacity:.2}}
+    .scene-img-caption-text{
+      font-size:.6em;color:rgba(255,255,255,.4);letter-spacing:2px;text-transform:uppercase;
+    }
+    /* type badge */
+    .scene-img-type-badge{
+      margin-left:auto;
+      font-size:.55em;letter-spacing:3px;
+      padding:3px 9px;
+      border:1px solid;
+      border-color:var(--acc);
+      color:var(--acc);
+      text-transform:uppercase;
+      opacity:.6;
+    }
 
+    /* ── PANELS ── */
+    .panels-wrap{padding:20px 26px 6px}
+    .panel{margin-bottom:18px;opacity:0;animation:panelIn .4s ease forwards}
+    @keyframes panelIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
     .narration{color:#555;font-size:.83em;line-height:2;font-style:italic}
     .speaker-row{margin-bottom:5px}
     .spk{font-size:.58em;letter-spacing:4px;text-transform:uppercase}
@@ -52,15 +101,16 @@
     .spk.system,.spk.beacon{color:var(--r)}
     .spk.default{color:#444}
     .speech{color:#999;font-size:.85em;line-height:1.9}
-    .speech-quote::before{content:'"';color:#222}
-    .speech-quote::after{content:'"';color:#222}
 
-    .after-block{border-left:2px solid var(--acc);padding-left:14px;margin-top:10px}
+    .after-block{
+      border-left:2px solid var(--acc);padding-left:14px;
+      margin-top:10px;margin-bottom:10px;
+    }
     .after-block .narration{color:#444}
     .after-block .speech{color:#666}
 
-    /* choices */
-    #choices-area{padding:16px 20px;border-top:1px solid #080808;background:#020202;flex-shrink:0}
+    /* ── CHOICES ── */
+    #choices-area{padding:14px 20px;border-top:1px solid #080808;background:#020202;flex-shrink:0}
     .c-label{font-size:.55em;letter-spacing:5px;color:#141414;margin-bottom:10px}
     .c-btn{
       display:block;width:100%;background:transparent;
@@ -80,7 +130,6 @@
       display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
     .term-lbl{font-family:'Orbitron',monospace;font-size:.55em;color:#141414;letter-spacing:4px}
     .term-dot{width:6px;height:6px;border-radius:50%;background:var(--acc);animation:td 1.4s infinite}
-    @keyframes td{0%,100%{opacity:1}50%{opacity:.15}}
     #term-obj{padding:7px 14px;background:#020202;border-bottom:1px solid #080808;
       font-size:.65em;min-height:28px;flex-shrink:0}
     .t-obj-label{color:#141414;margin-right:6px}
@@ -130,24 +179,19 @@
 </head>
 <body>
 
-<!-- TOP BAR -->
 <div id="top">
   <button class="top-back" onclick="goBack()">← ABORT</button>
   <div class="top-title">{{ story.meta.title | upper }}</div>
   <div class="top-score">SCORE&nbsp;<span id="scoreVal">0</span></div>
 </div>
 
-<!-- CHAPTER BAR -->
 <div id="chbar">
   <div class="ch-lbl" id="chNum">CHAPTER 1</div>
   <div class="ch-name" id="chName">Loading...</div>
   <div class="ch-prog"><div class="ch-prog-fill" id="chFill"></div></div>
 </div>
 
-<!-- MAIN -->
 <div id="main">
-
-  <!-- STORY PANEL -->
   <div id="story">
     <div id="loc-bar">📍 Initialising...</div>
     <div id="scene-scroll"></div>
@@ -157,7 +201,6 @@
     </div>
   </div>
 
-  <!-- TERMINAL PANEL -->
   <div id="term">
     <div id="term-top">
       <div class="term-lbl">// TERMINAL</div>
@@ -167,26 +210,20 @@
       <span class="t-obj-label">▸</span>
       <span class="t-obj-text" id="objText">Type  help  for available tools</span>
     </div>
-    <div id="term-out" id="termOut"></div>
+    <div id="term-out"></div>
     <div id="term-in-row">
       <div id="prompt">root@ghost:~$&nbsp;</div>
       <input id="cmdinput" type="text" autocomplete="off" spellcheck="false" placeholder="type freely...">
     </div>
   </div>
-
 </div>
 
-<!-- END SCREEN -->
 <div id="end-screen"></div>
 
 <script>
-// ─────────────────────────────────────────────────────────────────────────────
-//  DATA
-// ─────────────────────────────────────────────────────────────────────────────
 const STORY = {{ story | tojson }};
 const ALIAS = localStorage.getItem('wg_alias') || 'Operative';
 
-// Flat map: sceneId → scene, sceneId → chapter
 const SCENES = {};
 const SCENE_CH = {};
 STORY.chapters.forEach(ch => ch.scenes.forEach(sc => {
@@ -196,18 +233,15 @@ STORY.chapters.forEach(ch => ch.scenes.forEach(sc => {
 
 let score = 0;
 let cmdHistory = [], histIdx = -1;
-let playingAuto = false;  // true while auto-terminal is running
+let currentSceneId = null;
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  TERMINAL HELPERS
-// ─────────────────────────────────────────────────────────────────────────────
+// ── TERMINAL ──────────────────────────────────────────────────────────────
 const termOut = document.getElementById('term-out');
 const cmdInput = document.getElementById('cmdinput');
 
 function tLog(text, cls = 'out') {
-  if (!text && text !== '') return;
-  const lines = String(text).split('\n');
-  lines.forEach(line => {
+  if (text === undefined) return;
+  String(text).split('\n').forEach(line => {
     const el = document.createElement('div');
     el.className = 'tl ' + cls;
     el.textContent = line;
@@ -216,54 +250,41 @@ function tLog(text, cls = 'out') {
   termOut.scrollTop = termOut.scrollHeight;
 }
 
-// Type a command letter by letter, then show output
 async function autoType(cmd, output, preDelay = 0) {
   await sleep(preDelay);
-  // Type command
   const el = document.createElement('div');
-  el.className = 'tl cmd';
-  el.textContent = '';
+  el.className = 'tl cmd'; el.textContent = '';
   termOut.appendChild(el);
   for (let ch of cmd) {
     el.textContent += ch;
     termOut.scrollTop = termOut.scrollHeight;
-    await sleep(28 + Math.random() * 22);
+    await sleep(26 + Math.random() * 20);
   }
-  await sleep(180);
-  // Show output line by line
+  await sleep(160);
   if (output) {
-    const lines = output.split('\n');
-    for (let line of lines) {
+    for (let line of output.split('\n')) {
       const ol = document.createElement('div');
-      ol.className = 'tl out';
-      ol.textContent = line;
+      ol.className = 'tl out'; ol.textContent = line;
       termOut.appendChild(ol);
       termOut.scrollTop = termOut.scrollHeight;
-      await sleep(30);
+      await sleep(28);
     }
   }
-  await sleep(120);
+  await sleep(100);
 }
 
-// Run all auto commands in a scene sequentially
 async function runAutoTerminal(scene) {
   if (!scene.terminal || scene.terminal.length === 0) return;
-  playingAuto = true;
   tLog('');
-  for (let item of scene.terminal) {
+  for (let item of scene.terminal)
     await autoType(item.cmd, item.output, item.delay || 300);
-  }
   tLog('');
-  playingAuto = false;
 }
 
-// Manual user commands
 cmdInput.addEventListener('keydown', async e => {
   if (e.key === 'Enter') {
-    const raw = cmdInput.value.trim();
-    if (!raw) return;
-    cmdHistory.unshift(raw); histIdx = -1;
-    cmdInput.value = '';
+    const raw = cmdInput.value.trim(); if (!raw) return;
+    cmdHistory.unshift(raw); histIdx = -1; cmdInput.value = '';
     await handleManualCmd(raw);
   } else if (e.key === 'ArrowUp') {
     histIdx = Math.min(histIdx + 1, cmdHistory.length - 1);
@@ -276,37 +297,24 @@ cmdInput.addEventListener('keydown', async e => {
 
 async function handleManualCmd(cmd) {
   tLog(cmd, 'cmd');
-  const base = cmd.toLowerCase().split(' ')[0];
   try {
     const res = await fetch('/api/terminal', {
       method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ cmd, context: getCurrentContext() })
+      body: JSON.stringify({ cmd, context: (SCENES[currentSceneId] || {}).terminal_context || {} })
     });
     const data = await res.json();
     if (data.output) tLog(data.output, 'out');
-  } catch(err) {
-    tLog('connection error: ' + err.message, 'err');
-  }
+  } catch(err) { tLog('error: ' + err.message, 'err'); }
 }
 
-function getCurrentContext() {
-  const scene = SCENES[currentSceneId];
-  return scene && scene.terminal_context ? scene.terminal_context : {};
-}
-
-// ─────────────────────────────────────────────────────────────────────────────
-//  SCENE RENDERING
-// ─────────────────────────────────────────────────────────────────────────────
-let currentSceneId = null;
-
+// ── SCENE ─────────────────────────────────────────────────────────────────
 async function loadScene(id) {
   currentSceneId = id;
+  if (id === '__end__') { showEnd(); return; }
+
   const scene = SCENES[id];
   const ch = SCENE_CH[id];
   if (!scene) { tLog('scene not found: ' + id, 'err'); return; }
-
-  // Handle end
-  if (id === '__end__') { showEnd(); return; }
 
   // Chapter bar
   document.getElementById('chNum').textContent = (ch.title || '').toUpperCase();
@@ -316,63 +324,87 @@ async function loadScene(id) {
   // Location
   document.getElementById('loc-bar').textContent = scene.location || '';
 
-  // Scene scroll: fade out current, then rebuild
+  // Fade out scroll
   const scroll = document.getElementById('scene-scroll');
-  scroll.style.opacity = '0';
-  scroll.style.transition = 'opacity .25s';
-  await sleep(250);
+  scroll.style.opacity = '0'; scroll.style.transition = 'opacity .22s';
+  await sleep(220);
   scroll.innerHTML = '';
   scroll.style.opacity = '1';
 
-  // Terminal objective
-  document.getElementById('objText').textContent = 'No active task — read the story and choose.';
+  // ── SCENE IMAGE ──────────────────────────────────────────────────────
+  if (scene.image) {
+    const imgWrap = document.createElement('div');
+    imgWrap.className = 'scene-img-wrap';
 
-  // Clear choices while loading
+    const img = document.createElement('img');
+    img.className = 'scene-img';
+    img.src = scene.image;
+    img.alt = scene.image_caption || '';
+    img.loading = 'eager';
+    imgWrap.appendChild(img);
+
+    const overlay = document.createElement('div');
+    overlay.className = 'scene-img-overlay';
+    imgWrap.appendChild(overlay);
+
+    // Caption bar
+    const caption = document.createElement('div');
+    caption.className = 'scene-img-caption';
+    const dot = document.createElement('div');
+    dot.className = 'scene-img-caption-dot';
+    const capText = document.createElement('div');
+    capText.className = 'scene-img-caption-text';
+    capText.textContent = scene.image_caption || '';
+    const typeBadge = document.createElement('div');
+    typeBadge.className = 'scene-img-type-badge';
+    typeBadge.textContent = scene.type === 'hack' ? 'HACK' : 'STORY';
+    caption.appendChild(dot);
+    caption.appendChild(capText);
+    caption.appendChild(typeBadge);
+    imgWrap.appendChild(caption);
+
+    scroll.appendChild(imgWrap);
+  }
+
+  // ── PANELS WRAPPER ──────────────────────────────────────────────────
+  const panelsWrap = document.createElement('div');
+  panelsWrap.className = 'panels-wrap';
+  scroll.appendChild(panelsWrap);
+
+  document.getElementById('objText').textContent = 'No active task — read the story and choose.';
   const clist = document.getElementById('choices-list');
   clist.innerHTML = '<div class="c-wait">▸ Loading scene...</div>';
 
-  // Render panels BEFORE terminal
+  // Render before-panels
   const panels = scene.panels || [];
   for (let i = 0; i < panels.length; i++) {
-    const p = panels[i];
-    const el = buildPanel(p);
+    const el = buildPanel(panels[i]);
     el.style.animationDelay = (i * 0.07) + 's';
-    scroll.appendChild(el);
+    panelsWrap.appendChild(el);
   }
 
-  // Run auto terminal in parallel with reading the story
   if (scene.terminal && scene.terminal.length > 0) {
     tLog('', 'info');
     tLog('─'.repeat(38), 'info');
-    if (scene.type === 'hack') {
-      const objText = scene.panels && scene.panels.length ? scene.panels[scene.panels.length-1].text || '' : 'Executing...';
-      document.getElementById('objText').textContent = '↳ Auto-running mission tools...';
-    }
-    // start auto terminal — don't await here so story panels show simultaneously
-    runAutoTerminal(scene).then(() => {
-      // After terminal finishes, show panels_after and choices
-      showAfterPanels(scene, scroll);
-    });
+    document.getElementById('objText').textContent = '↳ Auto-running mission tools...';
+    runAutoTerminal(scene).then(() => showAfterPanels(scene, panelsWrap, scroll));
   } else {
-    // No terminal — show choices immediately
     await sleep(panels.length * 80 + 400);
-    showAfterPanels(scene, scroll);
+    showAfterPanels(scene, panelsWrap, scroll);
   }
 }
 
-async function showAfterPanels(scene, scroll) {
-  // Panels after terminal runs
+async function showAfterPanels(scene, panelsWrap, scroll) {
   const after = scene.panels_after || [];
   for (let i = 0; i < after.length; i++) {
     await sleep(120);
     const el = buildPanel(after[i]);
     el.style.animationDelay = '0s';
     el.classList.add('after-block');
-    scroll.appendChild(el);
+    panelsWrap.appendChild(el);
     scroll.scrollTop = scroll.scrollHeight;
   }
   await sleep(200);
-  // Reveal choices
   buildChoices(scene.choices || []);
   document.getElementById('objText').textContent = scene.type === 'hack'
     ? '↳ Terminal complete — make your decision'
@@ -383,26 +415,19 @@ function buildPanel(p) {
   const div = document.createElement('div');
   div.className = 'panel';
   if (p.type === 'narration') {
-    const n = document.createElement('div');
-    n.className = 'narration';
-    n.textContent = p.text;
+    const n = document.createElement('div'); n.className = 'narration'; n.textContent = p.text;
     div.appendChild(n);
   } else if (p.type === 'dialogue') {
-    const spk = document.createElement('div');
-    spk.className = 'speaker-row';
+    const spk = document.createElement('div'); spk.className = 'speaker-row';
     const s = document.createElement('span');
     const spkLow = (p.speaker || '').toLowerCase();
     let cls = 'default';
     if (spkLow.startsWith('you') || spkLow.startsWith('self')) cls = 'you';
     else if (['handler','board','ciso'].some(w => spkLow.startsWith(w))) cls = 'handler';
     else if (['system','beacon'].some(w => spkLow.startsWith(w))) cls = 'system';
-    s.className = 'spk ' + cls;
-    s.textContent = p.speaker;
-    spk.appendChild(s);
-    div.appendChild(spk);
-    const sp = document.createElement('div');
-    sp.className = 'speech';
-    sp.textContent = p.text;
+    s.className = 'spk ' + cls; s.textContent = p.speaker;
+    spk.appendChild(s); div.appendChild(spk);
+    const sp = document.createElement('div'); sp.className = 'speech'; sp.textContent = p.text;
     div.appendChild(sp);
   }
   return div;
@@ -427,16 +452,13 @@ async function pickChoice(ch) {
   tLog('');
   tLog('▸ DECISION: ' + ch.text, 'warn');
   tLog('');
-  // Fade out
   const scroll = document.getElementById('scene-scroll');
   scroll.style.opacity = '0';
-  await sleep(280);
+  await sleep(260);
   loadScene(ch.next);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  CHAPTER PROGRESS
-// ─────────────────────────────────────────────────────────────────────────────
+// ── CHAPTER PROGRESS ───────────────────────────────────────────────────────
 function setChProgress(ch, currentId) {
   const scenes = ch.scenes || [];
   const idx = scenes.findIndex(s => s.id === currentId);
@@ -444,17 +466,13 @@ function setChProgress(ch, currentId) {
   document.getElementById('chFill').style.width = pct + '%';
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  SCORE
-// ─────────────────────────────────────────────────────────────────────────────
+// ── SCORE ──────────────────────────────────────────────────────────────────
 function addScore(n) {
   score = Math.max(0, score + n);
   document.getElementById('scoreVal').textContent = score;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  END SCREEN
-// ─────────────────────────────────────────────────────────────────────────────
+// ── END SCREEN ─────────────────────────────────────────────────────────────
 function showEnd() {
   const d = STORY.debrief || {};
   const screen = document.getElementById('end-screen');
@@ -482,20 +500,12 @@ function showEnd() {
   tLog('█'.repeat(36), 'success');
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  UTILS
-// ─────────────────────────────────────────────────────────────────────────────
+// ── UTILS ──────────────────────────────────────────────────────────────────
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
-
-function goBack() {
-  if (confirm('Abort mission and return to HQ?')) window.location.href = '/';
-}
-
+function goBack() { if (confirm('Abort mission?')) window.location.href = '/'; }
 document.getElementById('main').addEventListener('click', () => cmdInput.focus());
 
-// ─────────────────────────────────────────────────────────────────────────────
-//  BOOT
-// ─────────────────────────────────────────────────────────────────────────────
+// ── BOOT ───────────────────────────────────────────────────────────────────
 function boot() {
   tLog('WARGAMING TERMINAL v2.0', 'success');
   tLog('ROOT MAFIA  |  PM2003', 'info');
@@ -505,7 +515,6 @@ function boot() {
   tLog('');
   loadScene(STORY.chapters[0].scenes[0].id);
 }
-
 boot();
 </script>
 </body>

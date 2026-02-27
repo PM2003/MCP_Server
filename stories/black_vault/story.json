@@ -19,6 +19,8 @@
         {
           "id": "briefing",
           "type": "story",
+          "image": "https://images.unsplash.com/photo-1582139329536-e7284fece509?w=900&q=80&fit=crop",
+          "image_caption": "Safe House — Bucharest — 02:03 AM",
           "location": "🌍  Safe House — Bucharest  |  02:03 AM Friday",
           "panels": [
             { "type": "narration", "text": "A manila folder slides across the table. Photo inside: Karen Lim, 44. Senior SWIFT Operator. Meridian International Bank. 11 years." },
@@ -36,6 +38,8 @@
         {
           "id": "osint",
           "type": "hack",
+          "image": "https://images.unsplash.com/photo-1563986768609-322da13575f3?w=900&q=80&fit=crop",
+          "image_caption": "OSINT — Meridian Bank external recon",
           "location": "🔍  OSINT Phase  |  02:17 AM",
           "panels": [
             { "type": "narration", "text": "Before you knock, you map the door. Mail server. Web presence. Exposed ports. You're building a picture." }
@@ -55,6 +59,8 @@
         {
           "id": "payload_build",
           "type": "hack",
+          "image": "https://images.unsplash.com/photo-1614680376573-df3480f0c6ff?w=900&q=80&fit=crop",
+          "image_caption": "Malicious payload — Q4_Salary_Review_2024.xlsm",
           "location": "💣  Payload Generation  |  02:41 AM",
           "panels": [
             { "type": "narration", "text": "The lure: Q4_Salary_Review_2024.xlsm. Macro-enabled Excel. Drops a Cobalt Strike beacon when Karen clicks 'Enable Content'." },
@@ -75,6 +81,8 @@
         {
           "id": "beacon_live",
           "type": "story",
+          "image": "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=900&q=80&fit=crop",
+          "image_caption": "Cobalt Strike C2 beacon fires — 08:12 AM",
           "location": "⏳  C2 Server — Waiting  |  08:12 AM Friday  |  T-48 minutes",
           "panels": [
             { "type": "narration", "text": "5 hours, 11 minutes. Your C2 dashboard pings." },
@@ -99,6 +107,8 @@
         {
           "id": "cred_dump",
           "type": "hack",
+          "image": "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=900&q=80&fit=crop",
+          "image_caption": "Mimikatz — credential extraction from LSASS",
           "location": "🖥  MERIDIAN-WS-KAREN  |  08:14 AM  |  T-46 minutes",
           "panels": [
             { "type": "narration", "text": "You inject Mimikatz fileless into LSASS memory through the existing session. Defender doesn't flinch — you're running inside a trusted process." }
@@ -117,6 +127,8 @@
         {
           "id": "internal_recon",
           "type": "hack",
+          "image": "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?w=900&q=80&fit=crop",
+          "image_caption": "Internal network mapping — Meridian Bank",
           "location": "🗺  Internal Network Recon  |  08:21 AM  |  T-39 minutes",
           "panels": [
             { "type": "narration", "text": "From Karen's machine you map the bank's network. What you find is a security nightmare." },
@@ -137,6 +149,8 @@
         {
           "id": "swift_access",
           "type": "hack",
+          "image": "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=900&q=80&fit=crop",
+          "image_caption": "SWIFT Alliance Access Terminal — $47M transfer pending",
           "location": "💰  SWIFT-TERMINAL-01  |  08:29 AM  |  T-31 minutes",
           "panels": [
             { "type": "narration", "text": "RDP connects instantly. You're on the SWIFT Alliance Access terminal." },
@@ -165,6 +179,8 @@
         {
           "id": "ethical_choice",
           "type": "story",
+          "image": "https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=900&q=80&fit=crop",
+          "image_caption": "Evidence submitted — CISO notified",
           "location": "✅  The Right Call  |  08:31 AM",
           "panels": [
             { "type": "dialogue", "speaker": "YOU", "text": "$47 million. Nobody would ever know." },
@@ -185,6 +201,8 @@
         {
           "id": "criminal_choice",
           "type": "story",
+          "image": "https://images.unsplash.com/photo-1542401886-65d6c61db217?w=900&q=80&fit=crop",
+          "image_caption": "INTERPOL freeze order — transaction blocked",
           "location": "☠️  Wrong Turn  |  08:31 AM",
           "panels": [
             { "type": "narration", "text": "You change the field. FEDNY-ACC-8847291 becomes BNMANILA-ACC-0047771. Hit save." },
